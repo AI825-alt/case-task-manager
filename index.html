@@ -387,11 +387,11 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             <div class="panel"><div class="ph"><h2>Outlookからの取り込み（連絡先CSV／メール／予定表）</h2></div><div class="pb">
               <p class="small muted">Outlookと直接同期はしません。Outlookから書き出したファイルをここで取り込みます。手順の詳細は「使い方」の「Outlookからの書き出し手順」を見てください。</p>
               <h3 style="font-size:13.5px;margin:10px 0 4px">連絡先CSV（担当者を取り込む）</h3>
-              <p class="small muted">Outlookの連絡先エクスポートCSV（First Name／Last Name／Company／Job Title／Business Phone／E-mail Address などの英語ヘッダー）を自動判定します。Company名で既存の顧客・取引先マスタと照合し、一致すれば担当者として紐付け、なければ新規マスタ候補としてプレビューに出します。通常の売上CSVの欄にこのファイルを選んでも、連絡先と判定されればこちらに切り替わります。</p>
+              <p class="small muted">Outlookの連絡先エクスポートCSV（First Name／Last Name／Company／Job Title／Business Phone／E-mail Address などの英語ヘッダー）を自動判定します。Company名で既存の顧客・取引先マスタと照合し、一致すれば担当者として紐付け、なければ新規マスタ候補としてプレビューに出します。通常の売上CSVの欄にこのファイルを選んでも、連絡先と判定されればこちらに切り替わります。「設定・バックアップ」で自社情報を登録しておくと、社内の連絡先は候補から自動で除外されます。</p>
               <p><label class="btn primary" for="contactsFile">連絡先CSVを選ぶ</label><input type="file" id="contactsFile" accept=".csv,text/csv" style="display:none"> <span class="small muted" id="contactsFileName"></span></p>
               <div id="contactsWizard"></div>
               <h3 style="font-size:13.5px;margin:16px 0 4px">メールCSV（一括：受信トレイ／送信済みアイテム）</h3>
-              <p class="small muted">従来版Outlookの「エクスポート」でメールフォルダを書き出したCSV（Subject／Body／From: (Name)／To: (Name)／Received Date／Sent Date などの英語ヘッダー）を一括で取り込みます。期間（直近6か月／直近1年／全期間）を選ぶと、差出人・宛先を既存の顧客・取引先マスタと照合し、一致した相手の<strong>対応履歴</strong>として自動登録します。一致しない相手は「未分類」として件数と相手一覧だけを表示し、勝手にマスタは作りません。同じメールの再取り込みは自動で除外されます。上の売上CSVの欄にこのファイルを選んでも、メールCSVと判定されればこちらに切り替わります。書き出し手順は「使い方」の「Outlookからの書き出し手順」を見てください。</p>
+              <p class="small muted">従来版Outlookの「エクスポート」でメールフォルダを書き出したCSV（Subject／Body／From: (Name)／To: (Name)／Received Date／Sent Date などの英語ヘッダー）を一括で取り込みます。期間（直近6か月／直近1年／全期間）を選ぶと、差出人・宛先を既存の顧客・取引先マスタと照合し、一致した相手の<strong>対応履歴</strong>として自動登録します。一致しない相手は「未分類」として件数と相手一覧だけを表示し、勝手にマスタは作りません。同じメールの再取り込みは自動で除外されます。「設定・バックアップ」で自社情報を登録しておくと、差出人・宛先とも自社ドメインの社内メールは自動で除外されます（未分類にも数えません）。上の売上CSVの欄にこのファイルを選んでも、メールCSVと判定されればこちらに切り替わります。書き出し手順は「使い方」の「Outlookからの書き出し手順」を見てください。</p>
               <p><label class="btn primary" for="mailCsvFile">OutlookメールCSVを選ぶ</label><input type="file" id="mailCsvFile" accept=".csv,text/csv" style="display:none"> <span class="small muted" id="mailCsvFileName"></span></p>
               <div id="mailWizard"></div>
               <h3 style="font-size:13.5px;margin:16px 0 4px">メール（.eml）</h3>
@@ -464,6 +464,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             <li><strong>メール → 1通ずつ .eml 保存：</strong>対象のメールを開き、「…」メニュー等から「ダウンロード／.emlとして保存」してファイルにします（デスクトップ版Outlookでは、メールをデスクトップ等へドラッグすると .msg になる場合があります。その場合は下の注意を見てください）。保存した .eml は「丸投げボックス」または「データ取り込み」の .eml 欄から投入でき、件名・日時・差出人・本文を取り出して通常の丸投げ解析（顧客名・品名の検出、履歴／タスク／用途情報の候補化）にかけます。複数ファイルの一括投入もできます。</li>
             <li><strong>受信トレイ／送信済みアイテム → CSVで一括書き出し（従来版Outlook・デスクトップ版のみ）：</strong>直近半年〜1年分のメールをまとめて取り込む方法です。Outlookで「ファイル → 開く/エクスポート → インポート/エクスポート → <strong>ファイルへエクスポート</strong> → <strong>テキスト ファイル (コンマ区切り)</strong> → エクスポートするフォルダとして<strong>受信トレイ</strong>（または<strong>送信済みアイテム</strong>）を選択 → 保存先とファイル名を指定して「完了」」。受信分と送信分は別々のCSVになるので、2回に分けて書き出してください。書き出したCSVは「データ取り込み」の「OutlookメールCSV（一括）」から取り込みます（売上CSVの欄に選んでも自動判定されます）。</li>
             <li><strong>メールCSVの一括取り込みの動き：</strong>取り込み画面で期間（直近6か月／直近1年／全期間）と月別の件数を確認してから取り込みます。1通ずつ確認する方式ではなく、差出人・宛先のメールアドレス／氏名から既存の顧客・取引先マスタと照合し、一致した相手の<strong>対応履歴</strong>として日時・件名・本文要約・送受信区分を自動登録します（本文全文も保持され、顧客カルテの履歴から「全文を見る」で読めます）。どのマスタにも一致しないメールは「未分類」として件数と相手一覧だけがプレビューに出て、登録対象から外れます。未分類の相手を顧客／取引先として新規登録するかどうかは、プレビューで相手ごとに選べます。取り込み結果はサマリ表示され、バッチ単位で取り消せます。同じメール（日時＋件名＋差出人の組み合わせ）の再取り込みは自動で除外されるので、期間を広げて取り直しても二重登録にはなりません。</li>
+            <li><strong>自社の自動除外：</strong>「設定・バックアップ」の<strong>自社情報</strong>に、自社の会社名（表記ゆれがある場合は複数行）と自社のメールドメインを登録しておくと、連絡先CSVでは会社名またはドメインが自社と一致する連絡先が、メールCSVでは差出人・宛先とも自社ドメインの社内メールが、候補から自動で除外されます（社内メールは未分類にも数えません）。プレビューと取り込み結果に「自社として除外：N件」と表示されます。会社名の判定は、株式会社の有無・全角半角・大文字小文字の違いを吸収します。</li>
             <li><strong>新しいOutlook／Web版Outlookでは、このCSV書き出しが無い場合があります。</strong>その場合は上の .eml 保存（重要なメールだけ）か、メール本文をコピーして丸投げボックスに貼る方法を使ってください。</li>
             <li><strong>予定表 → .ics 書き出し：</strong>Outlookの予定表で「共有／エクスポート」から .ics 形式で書き出します（Web版は「設定 → 予定表 → 共有中の予定表 → ICSリンク／ダウンロード」等）。「データ取り込み」の .ics 欄から取り込むと、予定が面談履歴／タスクの候補として確認画面に出ます。</li>
             <li><strong>注意：.pst と .msg は取り込めません。</strong>このアプリで開けるのは .eml と .ics と CSV です。.msg しか作れない場合は、Outlookでそのメールを開いて<strong>本文をコピーし、丸投げボックスに貼り付ける</strong>のが一番確実です。.pst（Outlookデータファイル全体）も取り込めないので、必要なメールだけ .eml で保存してください。</li>
@@ -497,6 +498,13 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             <p class="small muted">引き継ぎ資料の「製品別 実績・予算」で使う期の区切りです。製品明細の実績は、案件の開始日（受注日）をもとに前期／今期へ自動で振り分けられます。</p>
             <div class="field" style="max-width:260px"><label>期の開始月</label><select id="fyStartMonthSel"></select></div>
             <p class="small muted" id="fyInfo" style="margin-top:8px"></p>
+          </div></div>
+          <div class="panel"><div class="ph"><h2>自社情報（取り込み時の自動除外）</h2></div><div class="pb">
+            <p class="small muted">自社の会社名とメールドメインを登録しておくと、連絡先CSV・メールCSVの取り込みで、社内の連絡先や社内同士のメールを候補から自動で除外します。会社名の判定は、株式会社の有無・全角半角・大文字小文字の表記ゆれを吸収します。</p>
+            <div class="field"><label>自社の会社名（1行に1つ／表記ゆれがある場合は複数行で登録）</label><textarea id="ownNamesInput" rows="3" placeholder="例：○○化学商事株式会社"></textarea></div>
+            <div class="field"><label>自社のメールドメイン（1行に1つ）</label><textarea id="ownDomainsInput" rows="2" placeholder="例：example.co.jp"></textarea></div>
+            <p><button class="btn primary" id="ownInfoSave">自社情報を保存</button></p>
+            <p class="small muted" id="ownInfoStatus"></p>
           </div></div>
           <div class="panel"><div class="ph"><h2 id="budgetTitle">来期予算（製品別）</h2><span class="sp"><button class="btn sm primary" id="addBudget">＋ 予算を追加</button></span></div><div class="pb">
             <p class="small muted">製品（品名×メーカー）ごとに来期の売上予算・差益予算を登録します。差益率は自動計算です。顧客を指定するとその顧客専用の予算になり、空欄の場合は「その製品の明細がある顧客」の引き継ぎ資料に表示されます。</p>
@@ -551,6 +559,8 @@ function migrate(){
   if(!state.usages)state.usages=[]; if(!state.inbox)state.inbox=[];
   if(!state.settings||typeof state.settings!=="object")state.settings={fyStartMonth:4};
   if(!(Number(state.settings.fyStartMonth)>=1&&Number(state.settings.fyStartMonth)<=12))state.settings.fyStartMonth=4;
+  if(!Array.isArray(state.settings.ownNames))state.settings.ownNames=[];
+  if(!Array.isArray(state.settings.ownDomains))state.settings.ownDomains=[];
   if(!state.budgets)state.budgets=[];
   if(!state.sales)state.sales=[];
   if(!state.regulars)state.regulars=[];
@@ -1139,6 +1149,16 @@ function renderSettings(){
   }
   var ci=document.getElementById("cleanupInfo");
   if(ci){var ac=autoImportCases();ci.innerHTML=ac.length?("対象の自動作成案件：<strong>"+ac.length+" 件</strong>（配下の明細は実績データとして残ります）"):"対象の自動作成案件はありません。";}
+  /* 自社情報 */
+  var onI=document.getElementById("ownNamesInput"),odI=document.getElementById("ownDomainsInput");
+  if(onI&&document.activeElement!==onI)onI.value=((state.settings&&state.settings.ownNames)||[]).join("\n");
+  if(odI&&document.activeElement!==odI)odI.value=((state.settings&&state.settings.ownDomains)||[]).join("\n");
+  var ois=document.getElementById("ownInfoStatus");
+  if(ois){
+    ois.textContent=ownInfoRegistered()
+      ?("登録済み：会社名 "+ownNameNorms().length+" 件／ドメイン "+ownDomainList().length+" 件。連絡先CSV・メールCSVの取り込みで社内分を自動で除外します。")
+      :"未登録です。自社を登録すると社内分を自動で除外できます。";
+  }
   renderSalesList();
   /* 来期予算リスト */
   var bl=document.getElementById("budgetList");
@@ -1402,6 +1422,12 @@ document.getElementById("fyStartMonthSel").addEventListener("change",function(e)
   if(!state.settings)state.settings={};
   state.settings.fyStartMonth=Number(e.target.value)||4;
   save();renderAll();toast("期の開始月を "+state.settings.fyStartMonth+" 月に設定しました");
+});
+document.getElementById("ownInfoSave").addEventListener("click",function(){
+  if(!state.settings)state.settings={};
+  state.settings.ownNames=document.getElementById("ownNamesInput").value.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  state.settings.ownDomains=document.getElementById("ownDomainsInput").value.split(/\n/).map(function(x){return x.trim().toLowerCase().replace(/^@/,"").replace(/\.$/,"");}).filter(Boolean);
+  save();renderSettings();toast("自社情報を保存しました（会社名 "+state.settings.ownNames.length+" 件／ドメイン "+state.settings.ownDomains.length+" 件）");
 });
 ["custSearch","custStatusFilter"].forEach(function(i){document.getElementById(i).addEventListener("input",renderCustomers);});
 ["supSearch","supStatusFilter"].forEach(function(i){document.getElementById(i).addEventListener("input",renderSuppliers);});
@@ -2034,6 +2060,48 @@ document.getElementById("restoreSample").onclick=function(){
 };
 /* ============ import: CSV wizard ============ */
 function normName(s){return String(s||"").replace(/[\s　]/g,"").replace(/株式会社/g,"(株)").replace(/（株）/g,"(株)").replace(/有限会社/g,"(有)").toLowerCase();}
+/* ============ 自社の自動除外（設定の自社情報で判定） ============ */
+function normCompanyLoose(s){
+  var t=String(s||"");
+  try{t=t.normalize("NFKC");}catch(e){}
+  t=t.replace(/[\s　]/g,"").toLowerCase();
+  t=t.replace(/株式会社|有限会社|合同会社|合資会社|合名会社/g,"");
+  t=t.replace(/[（(](?:株|有|合)[）)]/g,"");
+  return t;
+}
+function ownNameNorms(){
+  return ((state&&state.settings&&state.settings.ownNames)||[]).map(normCompanyLoose).filter(Boolean);
+}
+function ownDomainList(){
+  return ((state&&state.settings&&state.settings.ownDomains)||[]).map(function(d){return String(d||"").trim().toLowerCase().replace(/^@/,"").replace(/\.$/,"");}).filter(Boolean);
+}
+function ownInfoRegistered(){return ownNameNorms().length>0||ownDomainList().length>0;}
+function isOwnCompany(company){
+  var n=normCompanyLoose(company);if(!n)return false;
+  return ownNameNorms().indexOf(n)>=0;
+}
+function isOwnEmailAddr(addr){
+  var doms=ownDomainList();if(!doms.length)return false;
+  var dom=mailAddrDomain(String(addr||"").toLowerCase());
+  return !!dom&&doms.indexOf(dom)>=0;
+}
+function isOwnContactRow(r){return isOwnCompany(r.company)||isOwnEmailAddr(r.email);}
+function isInternalMail(row){
+  if(!ownDomainList().length)return false;
+  function allOwn(parties){
+    var has=false;
+    for(var i=0;i<parties.length;i++){
+      var p=parties[i];
+      if(p&&p.addr){has=true;if(!isOwnEmailAddr(p.addr))return false;}
+    }
+    return has;
+  }
+  return allOwn(row.from)&&allOwn(row.to);
+}
+function ownGuidanceHtml(){
+  if(ownInfoRegistered())return "";
+  return '<p class="small" style="margin:8px 0;color:var(--amber)">自社情報が未登録のため、社内分の自動除外は行われていません。「設定・バックアップ」の「自社情報」で自社の会社名・ドメインを登録すると、社内分を自動で除外できます。</p>';
+}
 function hashText(s){var h1=5381,h2=52711;for(var i=0;i<s.length;i++){var ch=s.charCodeAt(i);h1=((h1<<5)+h1+ch)|0;h2=((h2<<5)+h2+ch)|0;}return (h1>>>0).toString(16)+"-"+(h2>>>0).toString(16)+"-"+s.length;}
 function parseCsv(text){
   var rows=[],row=[],cur="",q=false,i,c;
@@ -2802,9 +2870,13 @@ function renderContactsWizard(){
   if(!contactsData){box.innerHTML="";return;}
   var rows=contactsData.rows;
   if(!rows.length){box.innerHTML='<div class="warnbox" style="border-color:var(--amber);background:var(--amber-soft)"><div class="bold">連絡先として読める行がありませんでした</div><p class="small" style="margin:6px 0">Company（会社名）か氏名のある行が必要です。Outlookの連絡先エクスポートCSVか確認してください。</p></div>';return;}
+  var ownCount=rows.filter(isOwnContactRow).length;
   box.innerHTML='<h3 style="font-size:14px;margin:14px 0 6px">連絡先の取り込みプレビュー（'+esc(contactsData.fileName)+'／'+rows.length+'件）</h3>'
     +'<p class="small muted" style="margin:0 0 8px">Company名で照合しました。一致した会社は「担当者として紐付け」が初期選択です。紐付け時は、空いている担当者・電話・メール欄を埋め、担当者が既にいる場合はメモに「追加担当者」として追記します。一致しない会社は新規マスタとして作成できます。</p>'
+    +(ownCount?'<p class="small" style="margin:0 0 8px">自社として除外：<strong>'+ownCount+' 件</strong>（会社名またはメールドメインが自社情報と一致したため、候補に表示していません）</p>':"")
+    +ownGuidanceHtml()
     +rows.map(function(r,i){
+      if(isOwnContactRow(r))return "";
       var m=contactMatchFor(r.company);
       var def=m.cust?("cust:"+m.cust.id):(m.sup?("sup:"+m.sup.id):(r.company?"newcust":"skip"));
       var badge=m.cust?'<span class="badge green">顧客マスタと一致</span>':(m.sup?'<span class="badge green">取引先マスタと一致</span>':(r.company?'<span class="badge amber">新規マスタ候補</span>':'<span class="badge">会社名なし</span>'));
@@ -2840,8 +2912,9 @@ function applyContactToRecord(rec,r,isSupplier){
 }
 function runContactsImport(){
   if(!contactsData)return;
-  var counts={linked:0,created:0,skipped:0};
+  var counts={linked:0,created:0,skipped:0,own:0};
   contactsData.rows.forEach(function(r,i){
+    if(isOwnContactRow(r)){counts.own++;return;}
     var sel=document.querySelector('[data-contact-action="'+i+'"]');
     var act=sel?sel.value:"skip";
     if(act==="skip"||!act){counts.skipped++;return;}
@@ -2860,7 +2933,7 @@ function runContactsImport(){
     }
   });
   save();contactsData=null;renderContactsWizard();renderAll();
-  toast("連絡先を取り込みました：紐付け "+counts.linked+" 件／新規マスタ "+counts.created+" 件／スキップ "+counts.skipped+" 件");
+  toast("連絡先を取り込みました：紐付け "+counts.linked+" 件／新規マスタ "+counts.created+" 件／スキップ "+counts.skipped+" 件"+(counts.own?"／自社として除外 "+counts.own+" 件":""));
 }
 var contactsInput=document.getElementById("contactsFile");
 if(contactsInput)contactsInput.addEventListener("change",function(e){
@@ -3111,11 +3184,12 @@ function analyzeMail(){
   mOrder.sort().reverse();
   var existKeys={};
   state.histories.forEach(function(h){if(h.mailKey)existKeys[h.mailKey]=true;});
-  var seen={},items=[],dup=0,noDate=0,inPeriod=0;
+  var seen={},items=[],dup=0,noDate=0,inPeriod=0,internal=0;
   mailData.rows.forEach(function(r){
     var d=mailRowDate(r,dir);
     if(!d){noDate++;return;}
     if(cutoff&&d.date<cutoff)return;
+    if(isInternalMail(r)){internal++;return;}
     inPeriod++;
     var key=mailKeyOf(r,d,dir);
     if(existKeys[key]||seen[key]){dup++;return;}
@@ -3138,7 +3212,7 @@ function analyzeMail(){
       unmatched[uk].count++;
     }
   });
-  return {items:items,dup:dup,noDate:noDate,inPeriod:inPeriod,monthly:monthly,mOrder:mOrder,byMaster:byMaster,unmatched:unmatched,unmatchedOrder:unmatchedOrder};
+  return {items:items,dup:dup,noDate:noDate,inPeriod:inPeriod,internal:internal,monthly:monthly,mOrder:mOrder,byMaster:byMaster,unmatched:unmatched,unmatchedOrder:unmatchedOrder};
 }
 function renderMailWizard(){
   var box=document.getElementById("mailWizard");if(!box)return;
@@ -3146,7 +3220,7 @@ function renderMailWizard(){
   if(mailData.done){
     var dn=mailData.done;
     box.innerHTML='<div class="warnbox" style="border-color:var(--accent);background:var(--accent-soft)"><div class="bold">メール一括取り込みが完了しました</div>'
-      +'<p class="small" style="margin:6px 0">対応履歴 <strong>'+dn.histories+' 件</strong>を登録しました（対象 '+dn.target+' 件／重複スキップ '+dn.dup+' 件／未分類で対象外 '+dn.unmatched+' 件'+(dn.createdMasters?'／新規マスタ '+dn.createdMasters+' 件':'')+'）。</p>'
+      +'<p class="small" style="margin:6px 0">対応履歴 <strong>'+dn.histories+' 件</strong>を登録しました（対象 '+dn.target+' 件／重複スキップ '+dn.dup+' 件／未分類で対象外 '+dn.unmatched+' 件'+(dn.internal?'／自社として除外 '+dn.internal+' 件':'')+(dn.createdMasters?'／新規マスタ '+dn.createdMasters+' 件':'')+'）。</p>'
       +'<p class="small" style="margin:6px 0">相手別の内訳：'+dn.breakdown.map(function(x){return esc(x);}).join("、")+'</p>'
       +'<p class="small muted" style="margin:6px 0">取り込んだ履歴は各顧客カルテ・取引先詳細の時系列に並び、引き継ぎ資料の経緯にも使われます。取り消す場合は「取り込み履歴」からこのバッチを取り消してください。</p>'
       +'<p style="margin-top:8px"><button class="btn" id="mailDoneClose">閉じる</button></p></div>';
@@ -3190,7 +3264,8 @@ function renderMailWizard(){
     +'<div class="fgrid"><div class="field"><label>このファイルの種類（送受信区分）</label><select id="mailDirSel"><option value="in"'+(mailData.dir==="in"?" selected":"")+'>受信トレイ（受信メール）</option><option value="out"'+(mailData.dir==="out"?" selected":"")+'>送信済みアイテム（送信メール）</option></select></div>'
     +'<div class="field"><label>取り込む期間</label><select id="mailPeriodSel"><option value="6m"'+(mailData.period==="6m"?" selected":"")+'>直近6か月</option><option value="1y"'+(mailData.period==="1y"?" selected":"")+'>直近1年</option><option value="all"'+(mailData.period==="all"?" selected":"")+'>全期間</option></select></div></div>'
     +monthlyHtml
-    +'<p class="small" style="margin:0">対象（期間内）<strong>'+a.inPeriod+' 件</strong> ／ 履歴として登録 <strong>'+willRegister+' 件</strong>（マスタ一致 '+matchedCount+' 件＋新規登録分 '+newRegCount+' 件） ／ 未分類（対象外）<strong>'+(unmatchedCount-newRegCount)+' 件</strong> ／ 重複スキップ <strong>'+a.dup+' 件</strong>'+(a.noDate?' ／ 日付が読めず対象外 '+a.noDate+' 件':"")+'</p>'
+    +'<p class="small" style="margin:0">対象（期間内）<strong>'+a.inPeriod+' 件</strong> ／ 履歴として登録 <strong>'+willRegister+' 件</strong>（マスタ一致 '+matchedCount+' 件＋新規登録分 '+newRegCount+' 件） ／ 未分類（対象外）<strong>'+(unmatchedCount-newRegCount)+' 件</strong> ／ 重複スキップ <strong>'+a.dup+' 件</strong>'+(a.internal?' ／ 自社として除外 <strong>'+a.internal+' 件</strong>（差出人・宛先とも自社ドメインの社内メール）':"")+(a.noDate?' ／ 日付が読めず対象外 '+a.noDate+' 件':"")+'</p>'
+    +ownGuidanceHtml()
     +'</div>'
     +masterHtml+unmatchedHtml
     +'<p style="margin-top:12px"><button class="btn primary" id="mailRun"'+(willRegister?"":" disabled")+'>この内容で取り込む（対応履歴 '+willRegister+' 件）</button> <button class="btn" id="mailCancel">やめる</button></p>'
@@ -3249,7 +3324,7 @@ function runMailImport(){
   var batch={id:uid(),at:todayStr(),source:mailData.fileName+"（Outlookメール・"+dirLabel+"）",count:a.inPeriod,hash:mailData.hash,created:created,mode:"mail"};
   state.imports.push(batch);
   save();
-  mailData.done={histories:histCount,target:a.inPeriod,dup:a.dup,unmatched:unmatchedSkipped,createdMasters:created.customers.length+created.suppliers.length,breakdown:breakdownOrder.map(function(k){return k+" "+breakdown[k]+"件";})};
+  mailData.done={histories:histCount,target:a.inPeriod,dup:a.dup,internal:a.internal,unmatched:unmatchedSkipped,createdMasters:created.customers.length+created.suppliers.length,breakdown:breakdownOrder.map(function(k){return k+" "+breakdown[k]+"件";})};
   renderMailWizard();renderAll();
   toast("メールを取り込みました：対応履歴 "+histCount+" 件を登録");
 }
