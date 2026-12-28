@@ -391,7 +391,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
               <p><label class="btn primary" for="contactsFile">連絡先CSVを選ぶ</label><input type="file" id="contactsFile" accept=".csv,text/csv" style="display:none"> <span class="small muted" id="contactsFileName"></span></p>
               <div id="contactsWizard"></div>
               <h3 style="font-size:13.5px;margin:16px 0 4px">メールCSV（一括：受信トレイ／送信済みアイテム）</h3>
-              <p class="small muted">従来版Outlookの「エクスポート」でメールフォルダを書き出したCSV（Subject／Body／From: (Name)／To: (Name)／Received Date／Sent Date などの英語ヘッダー）を一括で取り込みます。期間（直近6か月／直近1年／全期間）を選ぶと、差出人・宛先を既存の顧客・取引先マスタと照合し、一致した相手の<strong>対応履歴</strong>として自動登録します。一致しない相手は「未分類」として件数と相手一覧だけを表示し、勝手にマスタは作りません。同じメールの再取り込みは自動で除外されます。「設定・バックアップ」で自社情報を登録しておくと、差出人・宛先とも自社ドメインの社内メールは自動で除外されます（未分類にも数えません）。上の売上CSVの欄にこのファイルを選んでも、メールCSVと判定されればこちらに切り替わります。書き出し手順は「使い方」の「Outlookからの書き出し手順」を見てください。</p>
+              <p class="small muted">従来版Outlookの「エクスポート」でメールフォルダを書き出したCSVを一括で取り込みます。英語ヘッダー（Subject／Body／From: (Name)／Received Date など）と日本語ヘッダー（件名／本文／差出人:(名前)／差出人:(住所)／受信日時 など）の両方に対応し、文字コード（UTF-8／Shift_JIS／UTF-16）と区切り文字（カンマ／タブ）は自動判定します。プレビューでは、見つかった列名と「どの列を何として読むか」の対応付けが表示され、その場で変更もできます。期間（直近6か月／直近1年／全期間）を選ぶと、差出人・宛先を既存の顧客・取引先マスタと照合し、一致した相手の<strong>対応履歴</strong>として自動登録します。一致しない相手は「未分類」として件数と相手一覧だけを表示し、勝手にマスタは作りません。同じメールの再取り込みは自動で除外されます。「設定・バックアップ」で自社情報を登録しておくと、差出人・宛先とも自社ドメインの社内メールは自動で除外されます（未分類にも数えません）。上の売上CSVの欄にこのファイルを選んでも、メールCSVと判定されればこちらに切り替わります。書き出し手順は「使い方」の「Outlookからの書き出し手順」を見てください。</p>
               <p><label class="btn primary" for="mailCsvFile">OutlookメールCSVを選ぶ</label><input type="file" id="mailCsvFile" accept=".csv,text/csv" style="display:none"> <span class="small muted" id="mailCsvFileName"></span></p>
               <div id="mailWizard"></div>
               <h3 style="font-size:13.5px;margin:16px 0 4px">メール（.eml）</h3>
@@ -2103,23 +2103,62 @@ function ownGuidanceHtml(){
   return '<p class="small" style="margin:8px 0;color:var(--amber)">自社情報が未登録のため、社内分の自動除外は行われていません。「設定・バックアップ」の「自社情報」で自社の会社名・ドメインを登録すると、社内分を自動で除外できます。</p>';
 }
 function hashText(s){var h1=5381,h2=52711;for(var i=0;i<s.length;i++){var ch=s.charCodeAt(i);h1=((h1<<5)+h1+ch)|0;h2=((h2<<5)+h2+ch)|0;}return (h1>>>0).toString(16)+"-"+(h2>>>0).toString(16)+"-"+s.length;}
-function parseCsv(text){
+function parseCsv(text,delim){
+  delim=delim||",";
   var rows=[],row=[],cur="",q=false,i,c;
-  text=text.replace(/^\ufeff/,"");
+  text=String(text||"").replace(/^\ufeff/,"");
   for(i=0;i<text.length;i++){c=text[i];
     if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
     else if(c==='"')q=true;
-    else if(c===","){row.push(cur);cur="";}
+    else if(c===delim){row.push(cur);cur="";}
     else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.length>1||row[0]!=="")rows.push(row);row=[];}
     else cur+=c;}
   row.push(cur);if(row.length>1||row[0]!=="")rows.push(row);
   return rows;
 }
+/* 区切り文字（カンマ／タブ／セミコロン）を1行目の見た目から自動判定して読む */
+function parseCsvAuto(text){
+  var s=String(text||"").replace(/^\ufeff/,"");
+  var head="",q=false;
+  for(var i=0;i<s.length&&head.length<8000;i++){var c=s[i];
+    if(q){if(c==='"'){head+=c;if(s[i+1]==='"'){head+='"';i++;}else q=false;}else head+=c;continue;}
+    if(c==='"'){q=true;head+=c;continue;}
+    if(c==="\n"||c==="\r")break;
+    head+=c;}
+  var tab=(head.match(/\t/g)||[]).length,com=(head.match(/,/g)||[]).length,sem=(head.match(/;/g)||[]).length;
+  var delim=",";
+  if(tab>com&&tab>=sem)delim="\t";
+  else if(sem>com)delim=";";
+  return parseCsv(s,delim);
+}
+/* バイト列から文字コードを自動判定して文字列にする（全CSV取り込み共通）
+   BOM付きUTF-8／UTF-16LE／UTF-16BE → BOMなしUTF-16（0x00バイトの偏りで推定）→ UTF-8（厳密）→ Shift_JIS（厳密）→ 置換文字の少ない方 */
+function decodeBytesSmart(buf){
+  var b=new Uint8Array(buf||new ArrayBuffer(0));
+  function dec(enc,fatal){try{return new TextDecoder(enc,fatal?{fatal:true}:undefined).decode(buf);}catch(e){return null;}}
+  if(b.length>=3&&b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF)return dec("utf-8")||"";
+  if(b.length>=2&&b[0]===0xFF&&b[1]===0xFE)return dec("utf-16le")||"";
+  if(b.length>=2&&b[0]===0xFE&&b[1]===0xFF)return dec("utf-16be")||"";
+  if(b.length>=8){
+    var n=Math.min(b.length,4000),even0=0,odd0=0,i;
+    for(i=0;i<n;i++){if(b[i]===0){if(i%2===0)even0++;else odd0++;}}
+    if((even0+odd0)>n*0.01){
+      var u16=dec(odd0>=even0?"utf-16le":"utf-16be");
+      if(u16!==null)return u16;
+    }
+  }
+  var u8=dec("utf-8",true);
+  if(u8!==null)return u8;
+  var sj=dec("shift_jis",true);
+  if(sj!==null)return sj;
+  var u8b=dec("utf-8")||"",sjb=dec("shift_jis")||"";
+  function repl(t){return (t.match(/�/g)||[]).length;}
+  return repl(sjb)<repl(u8b)?sjb:u8b;
+}
 function readFileSmart(file,cb){
   var r=new FileReader();
-  r.onload=function(){var buf=r.result;
-    try{cb(new TextDecoder("utf-8",{fatal:true}).decode(buf));}
-    catch(e){try{cb(new TextDecoder("shift_jis").decode(buf));}catch(e2){cb(new TextDecoder("utf-8").decode(buf));}}};
+  r.onload=function(){cb(decodeBytesSmart(r.result));};
+  r.onerror=function(){cb("");};
   r.readAsArrayBuffer(file);
 }
 var APP_FIELDS=[["orderDate","受注日"],["customer","顧客名"],["caseTitle","案件名（任意）"],["product","品名"],["grade","グレード"],["pkg","荷姿"],["maker","メーカー名"],["supplier","仕入先名"],["qty","数量"],["unit","単位"],["cost","仕入単価"],["price","売単価"],["amount","金額（売上）"],["delivery","納期"],["status","状態"]];
@@ -2134,7 +2173,7 @@ function guessCol(header){
 function handleCsvFile(file){
   if(!file)return;
   readFileSmart(file,function(text){
-    var rows=parseCsv(text);
+    var rows=parseCsvAuto(text);
     if(rows.length<2){toast("CSVにデータ行がありませんでした");return;}
     if(isOutlookContactsCsv(rows[0])){startContactsWizard(file.name,rows);toast("Outlook連絡先CSVと判定しました。担当者の取り込みプレビューを表示します");return;}
     if(isOutlookMailCsv(rows[0])){startMailWizard(file.name,rows,hashText(text));toast("OutlookメールCSVと判定しました。一括取り込みのプレビューを表示します");return;}
@@ -2940,7 +2979,7 @@ if(contactsInput)contactsInput.addEventListener("change",function(e){
   var f=e.target.files[0];if(!f)return;
   document.getElementById("contactsFileName").textContent=f.name;
   readFileSmart(f,function(text){
-    var rows=parseCsv(text);
+    var rows=parseCsvAuto(text);
     if(rows.length<2){toast("CSVにデータ行がありませんでした");return;}
     if(!isOutlookContactsCsv(rows[0]))toast("Outlook形式らしいヘッダーが見つかりませんでしたが、読める範囲でプレビューします");
     startContactsWizard(f.name,rows);
@@ -3034,37 +3073,68 @@ if(icsInput)icsInput.addEventListener("change",function(e){
   e.target.value="";
 });
 /* ---- メールCSV（一括取り込み：受信トレイ／送信済みアイテム） ---- */
+/* ヘッダー名の表記ゆれ吸収：NFKC（全角括弧・全角コロン・全角英字を半角化）＋空白除去＋小文字化 */
+function normMailHeader(h){
+  var s=String(h||"");
+  try{s=s.normalize("NFKC");}catch(e){}
+  return s.replace(/[\s　]/g,"").replace(/^"|"$/g,"").toLowerCase();
+}
+/* 1列分のヘッダー名 → アプリ側の役割キー。日本語版Outlookの「差出人:(名前)」「差出人:(住所)」「受信日時」等に対応 */
+function classifyMailHeader(h){
+  var n=normMailHeader(h);
+  if(!n)return "";
+  if(/\(type\)/.test(n)||/種類|タイプ/.test(n))return ""; /* From: (Type)／差出人:(種類) は相手情報ではない */
+  if(n==="subject"||n==="件名"||n==="題名")return "subject";
+  if(n==="body"||n==="本文"||n==="内容"||n==="メッセージ本文"||n==="message")return "body";
+  function party(prefixes,rawKey,nameKey,addrKey){
+    for(var i=0;i<prefixes.length;i++){
+      var p=prefixes[i];
+      if(n.indexOf(p)===0){
+        var rest=n.slice(p.length).replace(/^[:：]/,"");
+        if(/名前|氏名|\(name\)|^name$/.test(rest))return nameKey;
+        if(/住所|アドレス|メール|\(address\)|\(email\)|address|email|e-mail/.test(rest))return addrKey;
+        return rawKey;
+      }
+    }
+    return null;
+  }
+  var r;
+  r=party(["bcc"],"bccRaw","bccName","bccAddr");if(r)return r;
+  r=party(["cc"],"ccRaw","ccName","ccAddr");if(r)return r;
+  r=party(["from","差出人","送信者","送信元"],"fromRaw","fromName","fromAddr");if(r)return r;
+  r=party(["to","宛先","受信者","送信先"],"toRaw","toName","toAddr");if(r)return r;
+  if(/受信/.test(n)&&(/日時|日|時刻|date/.test(n)))return "recvDate";
+  if(/送信/.test(n)&&(/日時|日|時刻|date/.test(n)))return "sentDate";
+  if(n.indexOf("received")===0||n.indexOf("receiveddate")===0)return "recvDate";
+  if(n.indexOf("sent")===0||n.indexOf("sentdate")===0)return "sentDate";
+  if(n==="date"||n==="datetime"||n==="日時"||n==="日付"||n==="日"||/日時/.test(n))return "anyDate";
+  return "";
+}
 function isOutlookMailCsv(headers){
   if(!headers)return false;
-  var hs=headers.map(function(h){return String(h||"").trim().toLowerCase();});
-  var hasSubject=hs.some(function(h){return h==="subject"||h==="件名";});
-  var hasFrom=hs.some(function(h){return h.indexOf("from")===0||h.indexOf("差出人")===0;});
-  var hasBody=hs.some(function(h){return h==="body"||h==="本文";});
-  var hasDate=hs.some(function(h){return h.indexOf("date")>=0||h.indexOf("日時")>=0||h==="日付";});
-  return hasSubject&&(hasFrom||hasBody)&&hasDate;
+  var map=mailColMap(headers);
+  if(map.subject===undefined)return false;
+  var score=0;
+  if(map.body!==undefined)score++;
+  if(map.fromName!==undefined||map.fromAddr!==undefined||map.fromRaw!==undefined)score++;
+  if(map.toName!==undefined||map.toAddr!==undefined||map.toRaw!==undefined)score++;
+  if(map.recvDate!==undefined||map.sentDate!==undefined||map.anyDate!==undefined)score++;
+  /* 件名があり、本文／差出人系／宛先系／日付系のうち2種類以上あればメールCSVと判定する（日付列が無くても落とさない） */
+  return score>=2;
 }
 function mailColMap(headers){
   var map={};
-  headers.forEach(function(h,i){
-    var s=String(h||"").trim();var l=s.toLowerCase();
-    if(/\(type\)/i.test(s))return; /* From: (Type) 等の種別列は相手情報ではない */
-    function set(k){if(map[k]===undefined)map[k]=i;}
-    if(l==="subject"||s==="件名")set("subject");
-    else if(l==="body"||s==="本文"||s==="内容")set("body");
-    else if(l.indexOf("from: (name)")===0||s==="差出人 (名前)"||s==="差出人（名前）"||s==="差出人名")set("fromName");
-    else if(l.indexOf("from: (address)")===0||s==="差出人 (アドレス)"||s==="差出人（アドレス）"||s==="差出人アドレス"||s==="差出人メールアドレス")set("fromAddr");
-    else if(l.indexOf("from")===0||s.indexOf("差出人")===0)set("fromRaw");
-    else if(l.indexOf("to: (name)")===0||s==="宛先 (名前)"||s==="宛先（名前）"||s==="宛先名")set("toName");
-    else if(l.indexOf("to: (address)")===0||s==="宛先 (アドレス)"||s==="宛先（アドレス）"||s==="宛先アドレス"||s==="宛先メールアドレス")set("toAddr");
-    else if(l.indexOf("to:")===0||s.indexOf("宛先")===0)set("toRaw");
-    else if(l.indexOf("cc: (name)")===0||s==="CC (名前)"||s==="CC（名前）")set("ccName");
-    else if(l.indexOf("cc: (address)")===0||s==="CC (アドレス)"||s==="CC（アドレス）")set("ccAddr");
-    else if(l==="cc"||s.indexOf("CC")===0)set("ccRaw");
-    else if(l==="received date"||l==="received"||s==="受信日時"||s==="受信日")set("recvDate");
-    else if(l==="sent date"||l==="sent"||s==="送信日時"||s==="送信日")set("sentDate");
-    else if(l==="date"||s==="日時"||s==="日付")set("anyDate");
+  (headers||[]).forEach(function(h,i){
+    var k=classifyMailHeader(h);
+    if(k&&map[k]===undefined)map[k]=i;
   });
   return map;
+}
+var MAIL_ROLE_LABELS=[["","使用しない"],["subject","件名"],["body","本文"],["fromName","差出人（名前）"],["fromAddr","差出人（住所・メール）"],["fromRaw","差出人（名前＋住所）"],["toName","宛先（名前）"],["toAddr","宛先（住所・メール）"],["toRaw","宛先（名前＋住所）"],["ccName","CC（名前）"],["ccAddr","CC（住所・メール）"],["ccRaw","CC（名前＋住所）"],["bccName","BCC（名前）"],["bccAddr","BCC（住所・メール）"],["bccRaw","BCC（名前＋住所）"],["recvDate","受信日時"],["sentDate","送信日時"],["anyDate","日時（共通）"]];
+function mailRoleLabel(k){
+  if(!k)return "使用しない";
+  for(var i=0;i<MAIL_ROLE_LABELS.length;i++)if(MAIL_ROLE_LABELS[i][0]===k)return MAIL_ROLE_LABELS[i][1];
+  return k;
 }
 function pad2(n){return String(n).padStart(2,"0");}
 function parseMailDate(str){
@@ -3103,8 +3173,8 @@ function mailParties(names,addrs,raw){
   }
   return out;
 }
-function parseMailRows(headers,rows){
-  var map=mailColMap(headers);
+function parseMailRows(headers,rows,mapOverride){
+  var map=mapOverride||mailColMap(headers);
   function g(r,k){return map[k]===undefined?"":String(r[map[k]]||"").trim();}
   return rows.map(function(r){
     return {
@@ -3113,6 +3183,7 @@ function parseMailRows(headers,rows){
       from:mailParties(g(r,"fromName"),g(r,"fromAddr"),g(r,"fromRaw")),
       to:mailParties(g(r,"toName"),g(r,"toAddr"),g(r,"toRaw")),
       cc:mailParties(g(r,"ccName"),g(r,"ccAddr"),g(r,"ccRaw")),
+      bcc:mailParties(g(r,"bccName"),g(r,"bccAddr"),g(r,"bccRaw")),
       recv:parseMailDate(g(r,"recvDate")),
       sent:parseMailDate(g(r,"sentDate")),
       any:parseMailDate(g(r,"anyDate"))
@@ -3161,15 +3232,25 @@ function monthsAgoStr(n){
 }
 var mailData=null;
 function startMailWizard(fileName,rows,hash){
-  var parsed=parseMailRows(rows[0],rows.slice(1).filter(function(r){return r.some(function(c){return String(c).trim()!=="";});}));
-  if(!parsed.length){toast("メールとして読める行がありませんでした（Subject／From／日付の列が必要です）");return;}
-  var map=mailColMap(rows[0]);
-  var dirGuess=(map.sentDate!==undefined&&map.recvDate===undefined)?"out":"in";
+  var headers=rows[0]||[];
+  var rawRows=rows.slice(1).filter(function(r){return r.some(function(c){return String(c).trim()!=="";});});
+  var colMap=mailColMap(headers);
+  var parsed=parseMailRows(headers,rawRows,colMap);
+  if(!parsed.length){toast("メールとして読める行がありませんでした（件名／本文／差出人の列が必要です）");return;}
+  var dirGuess=(colMap.sentDate!==undefined&&colMap.recvDate===undefined)?"out":"in";
   var dupBatch=state.imports.find(function(b){return b.hash===hash;})||null;
-  mailData={fileName:fileName,rows:parsed,hash:hash,dupBatch:dupBatch,dupAck:false,dir:dirGuess,period:"6m",newChoice:{},done:null};
+  mailData={fileName:fileName,headers:headers,rawRows:rawRows,colMap:colMap,detected:isOutlookMailCsv(headers),rows:parsed,hash:hash,dupBatch:dupBatch,dupAck:false,dir:dirGuess,period:"6m",newChoice:{},done:null,noDateFallback:false};
   renderMailWizard();
   go("import");
   var wz=document.getElementById("mailWizard");if(wz)wz.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function reparseMail(){
+  if(!mailData)return;
+  mailData.rows=parseMailRows(mailData.headers,mailData.rawRows,mailData.colMap);
+}
+function mailHasDateCol(){
+  if(!mailData||!mailData.colMap)return false;
+  return mailData.colMap.recvDate!==undefined||mailData.colMap.sentDate!==undefined||mailData.colMap.anyDate!==undefined;
 }
 function analyzeMail(){
   var dir=mailData.dir;
@@ -3184,17 +3265,20 @@ function analyzeMail(){
   mOrder.sort().reverse();
   var existKeys={};
   state.histories.forEach(function(h){if(h.mailKey)existKeys[h.mailKey]=true;});
-  var seen={},items=[],dup=0,noDate=0,inPeriod=0,internal=0;
+  var seen={},items=[],dup=0,noDate=0,inPeriod=0,internal=0,fallbackDated=0;
   mailData.rows.forEach(function(r){
     var d=mailRowDate(r,dir);
-    if(!d){noDate++;return;}
+    if(!d){
+      if(mailData.noDateFallback){d={date:todayStr(),time:"09:00"};fallbackDated++;}
+      else {noDate++;return;}
+    }
     if(cutoff&&d.date<cutoff)return;
     if(isInternalMail(r)){internal++;return;}
     inPeriod++;
     var key=mailKeyOf(r,d,dir);
     if(existKeys[key]||seen[key]){dup++;return;}
     seen[key]=true;
-    var parties=dir==="out"?r.to.concat(r.cc):r.from.concat(r.cc);
+    var parties=dir==="out"?r.to.concat(r.cc).concat(r.bcc||[]):r.from.concat(r.cc);
     if(!parties.length)parties=[{name:"",addr:""}];
     var match=null;
     for(var i=0;i<parties.length;i++){var m=matchMailParty(parties[i]);if(m){match=m;break;}}
@@ -3212,7 +3296,7 @@ function analyzeMail(){
       unmatched[uk].count++;
     }
   });
-  return {items:items,dup:dup,noDate:noDate,inPeriod:inPeriod,internal:internal,monthly:monthly,mOrder:mOrder,byMaster:byMaster,unmatched:unmatched,unmatchedOrder:unmatchedOrder};
+  return {items:items,dup:dup,noDate:noDate,fallbackDated:fallbackDated,inPeriod:inPeriod,internal:internal,monthly:monthly,mOrder:mOrder,byMaster:byMaster,unmatched:unmatched,unmatchedOrder:unmatchedOrder};
 }
 function renderMailWizard(){
   var box=document.getElementById("mailWizard");if(!box)return;
@@ -3258,8 +3342,30 @@ function renderMailWizard(){
   var matchedCount=a.items.length-unmatchedCount;
   var newRegCount=a.items.filter(function(it){return !it.match&&(mailData.newChoice[((it.party.addr||"")||(it.party.name||"")||"（相手不明）").toLowerCase()]==="newcust"||mailData.newChoice[((it.party.addr||"")||(it.party.name||"")||"（相手不明）").toLowerCase()]==="newsup");}).length;
   var willRegister=matchedCount+newRegCount;
+  /* 見つかった列名の一覧＋対応付け（確認・変更可能）。列名は会社データではないので、そのまま表示する */
+  var revMap={};Object.keys(mailData.colMap||{}).forEach(function(k){revMap[mailData.colMap[k]]=k;});
+  var colHtml="";
+  if(!mailData.detected){
+    colHtml+='<div class="warnbox" style="border-color:var(--amber);background:var(--amber-soft)"><div class="bold">Outlookメール形式として自動判定できませんでした</div>'
+      +'<p class="small" style="margin:6px 0">文字コードと列名は読み取れています。下の「見つかった列」で、どの列を何として読むか（対応付け）を確認し、違っていれば変更してください。件名・本文・差出人の対応付けができれば取り込めます。それでも取り込めない場合は、ファイルの中身ではなく<strong>下の列名の一覧だけ</strong>を教えてください（列名は会社データではありません）。</p></div>';
+  }
+  colHtml+='<div style="border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2);margin-bottom:12px">'
+    +'<div class="bold" style="font-size:13px;margin-bottom:4px">見つかった列（ファイルの1行目）と対応付け</div>'
+    +'<p class="small muted" style="margin:0 0 8px">自動で読み取った対応付けです。違う場合は右の選択を変更すると、プレビューが読み直されます。</p>'
+    +(mailData.headers||[]).map(function(h,i){
+      var cur=revMap[i]||"";
+      var opts=MAIL_ROLE_LABELS.map(function(rl){return '<option value="'+rl[0]+'"'+(cur===rl[0]?" selected":"")+'>'+esc(rl[1])+'</option>';}).join("");
+      return '<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span style="flex:1;min-width:180px;word-break:break-all" class="small bold">'+esc(String(h||"（列名なし）"))+'</span><span class="small muted">→</span><select data-mail-col="'+i+'" style="padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-size:12.5px">'+opts+'</select></div>';
+    }).join("");
+  if(!mailHasDateCol()){
+    colHtml+='<p class="small" style="margin:10px 0 0;color:var(--amber)">日付の列（受信日時／送信日時／日時）が対応付けられていません。日付が読めないメールは対象外になります。</p>'
+      +'<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="mailNoDateFallback"'+(mailData.noDateFallback?" checked":"")+'> 日付のないメールは、取り込み日を履歴の日付として取り込む</label>';
+  }
+  if(a.fallbackDated)colHtml+='<p class="small" style="margin:8px 0 0">日付のないメール '+a.fallbackDated+' 件は、取り込み日（'+esc(todayStr())+'）を履歴の日付として取り込みます。</p>';
+  colHtml+='</div>';
   box.innerHTML='<h3 style="font-size:14px;margin:14px 0 6px">メールCSV 一括取り込みプレビュー（'+esc(mailData.fileName)+'／全'+mailData.rows.length+'件）</h3>'
     +warnHtml
+    +colHtml
     +'<div style="border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2)">'
     +'<div class="fgrid"><div class="field"><label>このファイルの種類（送受信区分）</label><select id="mailDirSel"><option value="in"'+(mailData.dir==="in"?" selected":"")+'>受信トレイ（受信メール）</option><option value="out"'+(mailData.dir==="out"?" selected":"")+'>送信済みアイテム（送信メール）</option></select></div>'
     +'<div class="field"><label>取り込む期間</label><select id="mailPeriodSel"><option value="6m"'+(mailData.period==="6m"?" selected":"")+'>直近6か月</option><option value="1y"'+(mailData.period==="1y"?" selected":"")+'>直近1年</option><option value="all"'+(mailData.period==="all"?" selected":"")+'>全期間</option></select></div></div>'
@@ -3271,6 +3377,14 @@ function renderMailWizard(){
     +'<p style="margin-top:12px"><button class="btn primary" id="mailRun"'+(willRegister?"":" disabled")+'>この内容で取り込む（対応履歴 '+willRegister+' 件）</button> <button class="btn" id="mailCancel">やめる</button></p>'
     +'<p class="small muted">1通ずつ確認はしません。登録される履歴には日時・件名・本文要約（先頭300字）・'+dirLabel+'区分が入り、本文全文も保持されます（顧客カルテの履歴で「全文を見る」から読めます）。取り込みは履歴に残り、バッチ単位で取り消せます。</p>';
   var ack=document.getElementById("mailDupAck");if(ack)ack.addEventListener("change",function(){mailData.dupAck=ack.checked;});
+  box.querySelectorAll("[data-mail-col]").forEach(function(sel){sel.addEventListener("change",function(){
+    var idx=Number(sel.getAttribute("data-mail-col"));var role=sel.value;
+    Object.keys(mailData.colMap).forEach(function(k){if(mailData.colMap[k]===idx)delete mailData.colMap[k];});
+    if(role){Object.keys(mailData.colMap).forEach(function(k){if(k===role)delete mailData.colMap[k];});mailData.colMap[role]=idx;}
+    mailData.detected=isOutlookMailCsv(mailData.headers);
+    reparseMail();renderMailWizard();
+  });});
+  var ndf=document.getElementById("mailNoDateFallback");if(ndf)ndf.addEventListener("change",function(){mailData.noDateFallback=ndf.checked;renderMailWizard();});
   document.getElementById("mailDirSel").addEventListener("change",function(){mailData.dir=this.value;renderMailWizard();});
   document.getElementById("mailPeriodSel").addEventListener("change",function(){mailData.period=this.value;renderMailWizard();});
   box.querySelectorAll("[data-mail-newmaster]").forEach(function(sel){sel.addEventListener("change",function(){mailData.newChoice[sel.getAttribute("data-mail-newmaster")]=sel.value;renderMailWizard();});});
@@ -3333,7 +3447,7 @@ if(mailCsvInput)mailCsvInput.addEventListener("change",function(e){
   var f=e.target.files[0];if(!f)return;
   document.getElementById("mailCsvFileName").textContent=f.name;
   readFileSmart(f,function(text){
-    var rows=parseCsv(text);
+    var rows=parseCsvAuto(text);
     if(rows.length<2){toast("CSVにデータ行がありませんでした");return;}
     if(!isOutlookMailCsv(rows[0]))toast("Outlookメール形式らしいヘッダーが見つかりませんでしたが、読める範囲でプレビューします");
     startMailWizard(f.name,rows,hashText(text));
