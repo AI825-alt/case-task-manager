@@ -164,11 +164,10 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
       <button data-view="dashboard" class="active">案件ボード</button>
       <button data-view="inbox">丸投げボックス<span class="cnt" id="cntInbox"></span></button>
       <button data-view="customers">顧客カルテ<span class="cnt" id="cntCustomers"></span></button>
-      <button data-view="suppliers">仕入先・メーカー<span class="cnt" id="cntSuppliers"></span></button>
+      <button data-view="suppliers">取引先<span class="cnt" id="cntSuppliers"></span></button>
       <button data-view="cases">案件<span class="cnt" id="cntCases"></span></button>
       <button data-view="tasks">タスク・ToDo<span class="cnt" id="cntTasks"></span></button>
       <button data-view="handover">引き継ぎ資料</button>
-      <button data-view="analytics">売上集計</button>
       <button data-view="import">データ取り込み</button>
       <button data-view="help">使い方</button>
       <button data-view="settings">設定・バックアップ</button>
@@ -207,7 +206,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             </div>
           </div>
           <div class="tbl-scroll"><table>
-            <thead><tr><th>種別</th><th>案件名</th><th>顧客</th><th>主な品名</th><th>状態</th><th>次にやること</th><th>期限</th><th>最終更新</th><th></th></tr></thead>
+            <thead><tr><th>種別</th><th>案件名</th><th>顧客</th><th>主な品名</th><th>メーカー／仕入先</th><th>状態</th><th>次にやること</th><th>期限</th><th>最終更新</th><th></th></tr></thead>
             <tbody id="boardBody"></tbody>
           </table></div>
         </div>
@@ -280,10 +279,10 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
         <div class="toolbar">
           <input type="search" id="supSearch" placeholder="会社名・担当者・取扱品目で検索">
           <select id="supStatusFilter"><option value="">ステータス：すべて</option><option>取引中</option><option>新規</option><option>休眠</option><option>取引停止</option></select>
-          <button class="btn primary" id="addSupplier">＋ 仕入先を追加</button>
+          <button class="btn primary" id="addSupplier">＋ 取引先を追加</button>
         </div>
         <div class="panel"><div class="tbl-scroll"><table>
-          <thead><tr><th>会社名</th><th>担当者</th><th>取扱品目</th><th>ステータス</th><th class="num">明細行数</th><th class="num">関係顧客数</th><th></th></tr></thead>
+          <thead><tr><th>会社名</th><th>種別</th><th>担当者</th><th>取扱品目</th><th>ステータス</th><th class="num">明細行数</th><th class="num">関係顧客数</th><th></th></tr></thead>
           <tbody id="supBody"></tbody>
         </table></div></div>
         <div id="supDetail"></div>
@@ -298,7 +297,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
           <button class="btn primary" id="addCase">＋ 案件を追加</button>
         </div>
         <div class="panel"><div class="tbl-scroll"><table>
-          <thead><tr><th>種別</th><th>案件名</th><th>顧客</th><th>状態</th><th>期限</th><th>次にやること</th><th>最終更新</th><th></th></tr></thead>
+          <thead><tr><th>種別</th><th>案件名</th><th>顧客</th><th>メーカー／仕入先</th><th>状態</th><th>期限</th><th>次にやること</th><th>最終更新</th><th></th></tr></thead>
           <tbody id="caseBody"></tbody>
         </table></div></div>
         <div id="caseDetail"></div>
@@ -326,12 +325,13 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             <button class="btn primary" id="hoTabCase">案件別（経緯＋解決記録）</button>
             <button class="btn" id="hoTabCustomer">顧客別（期末用：事案の時系列と解決までの流れ）</button>
           </div>
-          <p class="small muted" style="margin:10px 0 0">相手にそのまま渡すときは <strong>「Excelで出力（.xlsx）」</strong> がおすすめです。概要／案件一覧と経緯／用途・採用情報／未完了・継続中／申し送り・注意点の5シート構成のExcelブックがダウンロードされます。</p>
+          <p class="small muted" style="margin:10px 0 0">相手にそのまま渡すときは <strong>「Excelで出力（.xlsx）」</strong> がおすすめです。概要／案件一覧と経緯／用途・採用情報／未完了・継続中／申し送り・注意点の5シート構成のExcelブックがダウンロードされます。数字（売上・差益・差益率）は通常の画面には出しませんが、引き継ぎ資料では各ツールバーのチェックで含められます（顧客別＝製品別の前期・今期実績と来期予算／案件別＝明細の金額サマリ）。</p>
         </div></div>
         <div id="hoCaseBox">
           <div class="toolbar no-print">
             <select id="handoverCase" style="min-width:320px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"></select>
             <button class="btn primary" id="handoverGen">資料を生成</button>
+            <label class="small" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="hoCaseFin" checked> 金額サマリ（売上・差益）を含める</label>
             <button class="btn primary" id="handoverExcel">Excelで出力（.xlsx）</button>
             <button class="btn" id="handoverCopy">Copilot用テキストをコピー</button>
             <button class="btn" id="handoverDl">HTMLでダウンロード（印刷はPCのブラウザから）</button>
@@ -348,28 +348,13 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             <select id="handoverCustomer" style="min-width:280px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"></select>
             <label class="small">期間 <input type="date" id="hoCustFrom"> 〜 <input type="date" id="hoCustTo"></label>
             <button class="btn primary" id="handoverCustGen">資料を生成</button>
+            <label class="small" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="hoCustFin" checked> 実績・予算（製品別）を含める</label>
             <button class="btn primary" id="handoverCustExcel">Excelで出力（.xlsx）</button>
             <button class="btn" id="handoverCustCopy">Copilot用テキストをコピー</button>
             <button class="btn" id="handoverCustDl">HTMLでダウンロード（印刷はPCのブラウザから）</button>
           </div>
           <div id="handoverCustOut"><div class="panel"><div class="empty">顧客と期間を選んで「資料を生成」を押してください。顧客概要・用途／採用情報・その期の全案件の経緯と解決までの流れ・未解決案件と次のアクション・申し送りが自動で組み上がります。期間を空にすると全期間が対象です。</div></div></div>
         </div>
-      </section>
-
-      <!-- ANALYTICS -->
-      <section class="view" id="view-analytics">
-        <div class="panel"><div class="ph"><h2>売上集計（参考）</h2><span class="sp">
-          <label class="small">期間 <input type="date" id="aggFrom"> 〜 <input type="date" id="aggTo"></label>
-          <button class="btn sm" id="aggApply">集計する</button><button class="btn sm" id="aggClear">全期間</button></span></div><div class="pb">
-          <p class="small muted">進行中案件の売上見込：<strong id="stSales">¥0</strong>（製品明細の売単価×数量 合計）</p>
-          <h3 style="font-size:13px;margin:10px 0 6px">月別 売上・粗利 推移（案件の受注日ベース／受注日のない案件は除く）</h3>
-          <div id="aggChart" style="margin-bottom:14px"></div>
-          <div class="grid2">
-            <div><h3 style="font-size:13px;margin:0 0 6px">顧客別 売上・粗利</h3><div id="aggCustomers"></div></div>
-            <div><h3 style="font-size:13px;margin:0 0 6px">仕入先別 売上・粗利</h3><div id="aggSuppliers"></div></div>
-          </div>
-          <h3 style="font-size:13px;margin:14px 0 6px">品名別 売上・粗利</h3><div id="aggProducts"></div>
-        </div></div>
       </section>
 
       <!-- IMPORT -->
@@ -381,7 +366,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
               <label class="btn primary" for="csvFile" style="margin-top:8px">CSVファイルを選ぶ</label>
               <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none">
             </div>
-            <p class="small muted" style="margin-top:10px">取り込むと、行ごとに顧客・仕入先・品名が自動でマスタ化され、案件と製品明細が作られます。顧客と仕入先は<strong>別マスタとして照合</strong>するので、同名の会社が両方にあっても取り違えません。同じファイルの二重取り込みは検出して警告します。文字コードは UTF-8 / Shift_JIS に対応します。</p>
+            <p class="small muted" style="margin-top:10px">取り込むと、行ごとに顧客・メーカー・仕入先・品名が自動でマスタ化され、案件と製品明細が作られます。顧客・メーカー・仕入先は<strong>別マスタとして照合</strong>するので、同名の会社が複数の側にあっても取り違えません。メーカー列で作られた取引先は種別「メーカー」として登録されます。同じファイルの二重取り込みは検出して警告します。文字コードは UTF-8 / Shift_JIS に対応します。</p>
             <div id="importWizard"></div>
           </div></div>
           <div>
@@ -406,7 +391,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
       <section class="view" id="view-help">
         <div class="panel"><div class="pb help-sec">
           <h2>このアプリについて</h2>
-          <p>開発案件やトラブル・クレームの進捗を中心に、顧客・仕入先・案件・製品明細・タスク・対応履歴を1か所で管理し、期末の引き継ぎ資料（顧客別）を自動生成する、化学品専門商社向けの管理システムです。<strong>単体のHTMLファイル1つ</strong>で動きます。サーバーもインストールも不要で、ファイルを開いたブラウザの中だけで動作します。売上集計は「売上集計」画面に参考として残してあります。</p>
+          <p>開発案件やトラブル・クレームの進捗を中心に、顧客・取引先（メーカー／仕入先）・案件・製品明細・タスク・対応履歴を1か所で管理し、期末の引き継ぎ資料（顧客別）を自動生成する、化学品専門商社向けの管理システムです。<strong>単体のHTMLファイル1つ</strong>で動きます。サーバーもインストールも不要で、ファイルを開いたブラウザの中だけで動作します。製品を作る「メーカー」と、実際に購入する「仕入先」（メーカー直／商社経由）は別々に管理します。</p>
           <h2>日常の使い方</h2>
           <div class="flow">
             <div class="step"><div class="n">1. 丸投げ</div><div class="t">面談記録を入れる</div><div class="small muted">面談メモやメール文は「丸投げボックス」に貼るだけ。顧客名・品名・日付を自動で拾い、対応履歴／タスク／用途情報の候補に切り分けます。チェックした候補だけが登録されます。</div></div>
@@ -437,10 +422,19 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
           </ol>
           <h2>CSV取り込みの注意</h2>
           <ul>
-            <li>顧客と仕入先は別々に照合します。同名の会社が顧客側と仕入先側の両方にある場合も、列ごとに選んだ側のマスタだけを見ます。</li>
+            <li>顧客・メーカー・仕入先は別々に照合します。同名の会社が顧客側と取引先側の両方にある場合も、列ごとに選んだ側のマスタだけを見ます。メーカーとして取り込んだ会社は、取引先マスタで種別「メーカー」になります。</li>
             <li>同じファイル（ファイル名＋内容が一致）を再び取り込もうとすると警告が出ます。既存の明細と重なる行は、初期設定で自動的にスキップされます。</li>
             <li>取り込みはバッチ単位で履歴に残り、丸ごと取り消せます。</li>
           </ul>
+          <h2>引き継ぎ資料の「製品別 実績・予算」と来期予算</h2>
+          <p>通常の画面に売上集計はありません。数字は<strong>引き継ぎ資料の中だけ</strong>に出ます。顧客別資料で「実績・予算（製品別）を含める」をチェックすると、製品（品名×メーカー）ごとに、前期・今期の売上／差益（粗利）／差益率と、来期予算（売上／差益／差益率）が入ります。案件別資料では「金額サマリ」をチェックすると、その案件の明細小計（売上・差益・差益率）が入ります。</p>
+          <ul>
+            <li>実績は、取り込んだ明細を含む製品明細（売単価・仕入単価・数量）と、案件の開始日（受注日）から自動集計します。前期／今期の振り分けは日付から自動です。</li>
+            <li>期の区切りは「設定・バックアップ」の<strong>期の開始月</strong>（初期値：4月）で変更できます。</li>
+            <li>来期予算は「設定・バックアップ」の<strong>来期予算（製品別）</strong>で、品名×メーカー（必要なら顧客も）ごとに登録します。差益率は自動計算です。</li>
+          </ul>
+          <h2>メーカーと仕入先の区別</h2>
+          <p>製品を「作っている会社」がメーカー、「実際に買う先」が仕入先です。メーカーから直接買う場合もあれば、別の商社を通じて買う場合もあるため、製品明細では両方を別々に記録します。仕入先で「メーカーから直接」を選ぶと、各画面では「メーカー直」と表示されます。取引先マスタでは各種別（メーカー／商社／代理店・その他）を管理し、明細のメーカー欄では種別「メーカー」の会社だけが選べます。</p>
           <h2>コパイロットとの併用</h2>
           <p>文章の整形だけをCopilotに任せる設計です。丸投げボックスでは「Copilot用プロンプト＋原文をコピー」で抽出指示ごと渡せますし、引き継ぎ画面では資料テキストをコピーして整形し、貼り戻して保存できます。賢さはこのアプリの構造（紐付けと候補確認）側に持たせてあるので、Copilotの出力も必ず候補確認を通ります。</p>
         </div></div>
@@ -450,7 +444,7 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
       <section class="view" id="view-settings">
         <div class="grid2">
           <div class="panel"><div class="ph"><h2>バックアップ / 復元</h2></div><div class="pb">
-            <p class="small muted">全データ（顧客・仕入先・案件・製品明細・タスク・対応履歴・用途情報・丸投げ原文）をJSONファイルに書き出します。復元すると現在のデータは上書きされます。</p>
+            <p class="small muted">全データ（顧客・取引先・案件・製品明細・タスク・対応履歴・用途情報・来期予算・期設定・丸投げ原文）をJSONファイルに書き出します。復元すると現在のデータは上書きされます。</p>
             <p><button class="btn primary" id="exportJson">全データをJSONで書き出し</button></p>
             <p><label class="btn" for="importFile">JSONを読み込んで復元</label><input type="file" id="importFile" accept=".json,application/json" style="display:none"></p>
             <p class="small muted" id="dataInfo"></p>
@@ -465,6 +459,15 @@ textarea.bigtext{width:100%;min-height:170px;padding:10px;border:1px solid var(-
             <p class="small muted">初期状態では、操作を確認できる架空のサンプルデータが入っています。実務を始めるときは下のボタンで全部消して、空から始められます。</p>
             <p><button class="btn danger" id="clearAll">サンプルを消して空から始める（全データ削除）</button></p>
             <p><button class="btn" id="restoreSample">サンプルデータを入れ直す</button></p>
+          </div></div>
+          <div class="panel"><div class="ph"><h2>期の設定（引き継ぎ資料の実績集計用）</h2></div><div class="pb">
+            <p class="small muted">引き継ぎ資料の「製品別 実績・予算」で使う期の区切りです。製品明細の実績は、案件の開始日（受注日）をもとに前期／今期へ自動で振り分けられます。</p>
+            <div class="field" style="max-width:260px"><label>期の開始月</label><select id="fyStartMonthSel"></select></div>
+            <p class="small muted" id="fyInfo" style="margin-top:8px"></p>
+          </div></div>
+          <div class="panel"><div class="ph"><h2 id="budgetTitle">来期予算（製品別）</h2><span class="sp"><button class="btn sm primary" id="addBudget">＋ 予算を追加</button></span></div><div class="pb">
+            <p class="small muted">製品（品名×メーカー）ごとに来期の売上予算・差益予算を登録します。差益率は自動計算です。顧客を指定するとその顧客専用の予算になり、空欄の場合は「その製品の明細がある顧客」の引き継ぎ資料に表示されます。</p>
+            <div id="budgetList"></div>
           </div></div>
           <div class="panel"><div class="ph"><h2>データ件数</h2></div><div class="pb"><div id="countInfo"></div></div></div>
         </div>
@@ -484,6 +487,8 @@ var KEY="chemtrade_crm_v1";
 var state=null;
 var CASE_KINDS=["開発案件","トラブル・クレーム","見積・商談","その他"];
 var CASE_STATUSES=["未着手","対応中","先方待ち","解決済み","クローズ"];
+var PARTNER_KINDS=["メーカー","商社","代理店・その他"];
+var DIRECT="__direct__"; /* 製品明細の仕入先が「メーカーから直接」のときの値 */
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -495,6 +500,9 @@ function migrate(){
   if(!state.tasks)state.tasks=[]; if(!state.histories)state.histories=[];
   if(!state.imports)state.imports=[]; if(!state.notes)state.notes=[];
   if(!state.usages)state.usages=[]; if(!state.inbox)state.inbox=[];
+  if(!state.settings||typeof state.settings!=="object")state.settings={fyStartMonth:4};
+  if(!(Number(state.settings.fyStartMonth)>=1&&Number(state.settings.fyStartMonth)<=12))state.settings.fyStartMonth=4;
+  if(!state.budgets)state.budgets=[];
   var statusMap={"相談":"未着手","見積中":"対応中","受注":"対応中","発注済":"対応中","納品待ち":"先方待ち","完了":"解決済み","失注":"クローズ"};
   state.cases.forEach(function(k){
     if(statusMap[k.status])k.status=statusMap[k.status];
@@ -503,10 +511,16 @@ function migrate(){
     if(!k.resolution)k.resolution=emptyResolution();
     if(!k.updatedAt)k.updatedAt=k.orderDate||todayStr();
   });
+  /* 取引先の種別（メーカー／商社／代理店・その他）と、明細・用途のメーカー参照を補完する */
+  state.suppliers.forEach(function(s){
+    if(PARTNER_KINDS.indexOf(s.kind)<0)s.kind="代理店・その他";
+  });
+  state.lines.forEach(function(l){if(l.makerId===undefined||l.makerId===null)l.makerId="";});
+  state.usages.forEach(function(u){if(u.makerId===undefined||u.makerId===null)u.makerId="";});
 }
 function load(){try{var raw=localStorage.getItem(KEY);if(raw){state=JSON.parse(raw);migrate();save();return;}}catch(e){} state=sampleData(); save();}
 function sampleData(){
-  var c1=uid(),c2=uid(),c3=uid(),s1=uid(),s2=uid(),s3=uid();
+  var c1=uid(),c2=uid(),c3=uid(),s1=uid(),s2=uid(),s3=uid(),s4=uid();
   var k1=uid(),k2=uid(),k3=uid(),k4=uid(),k5=uid();
   return {
     customers:[
@@ -515,9 +529,10 @@ function sampleData(){
       {id:c3,company:"三河電材（株）【サンプル】",dept:"資材課",person:"高橋 翔",phone:"052-0000-1003",email:"takahashi@example.jp",address:"愛知県名古屋市（サンプル）",terms:"検収月末締め翌月末払い",notes:"輸出向け製品の案件あり。英文書類の確認が必須。",status:"新規"}
     ],
     suppliers:[
-      {id:s1,company:"丸和ケミカル（株）【サンプル】",person:"田中 直樹",phone:"03-0000-2001",email:"tanaka@example.jp",address:"東京都江東区（サンプル）",categories:"溶剤全般、IPA、トルエン、PP樹脂",terms:"月末締め翌月末払い／ロットは問わない",notes:"急ぎの場合は午前中の連絡で当日出荷可の場合あり。",status:"取引中"},
-      {id:s2,company:"大洋樹脂工業（株）【サンプル】",person:"伊藤 葵",phone:"045-0000-2002",email:"ito@example.jp",address:"神奈川県川崎市（サンプル）",categories:"エポキシ樹脂、硬化剤",terms:"月末締め翌々月末払い",notes:"ドラム出荷が基本。返却ドラムの回収手配が必要。",status:"取引中"},
-      {id:s3,company:"Pacific Chem Trading【サンプル】",person:"Mr. Lee",phone:"+82-00-0000-2003",email:"lee@example.com",address:"Seoul, Korea（サンプル）",categories:"輸入原料、添加剤",terms:"T/T in advance",notes:"輸入案件専用。原産地証明の発行に約1週間。",status:"取引中"}
+      {id:s1,company:"丸和ケミカル（株）【サンプル】",kind:"商社",person:"田中 直樹",phone:"03-0000-2001",email:"tanaka@example.jp",address:"東京都江東区（サンプル）",categories:"溶剤全般、IPA、トルエン、PP樹脂",terms:"月末締め翌月末払い／ロットは問わない",notes:"急ぎの場合は午前中の連絡で当日出荷可の場合あり。PP樹脂は東邦ポリマー製をここ経由で購入。",status:"取引中"},
+      {id:s2,company:"大洋樹脂工業（株）【サンプル】",kind:"メーカー",person:"伊藤 葵",phone:"045-0000-2002",email:"ito@example.jp",address:"神奈川県川崎市（サンプル）",categories:"エポキシ樹脂、硬化剤",terms:"月末締め翌々月末払い",notes:"自社製品はメーカー直で購入。ドラム出荷が基本。返却ドラムの回収手配が必要。",status:"取引中"},
+      {id:s3,company:"Pacific Chem Trading【サンプル】",kind:"商社",person:"Mr. Lee",phone:"+82-00-0000-2003",email:"lee@example.com",address:"Seoul, Korea（サンプル）",categories:"輸入原料、添加剤",terms:"T/T in advance",notes:"輸入案件専用。原産地証明の発行に約1週間。",status:"取引中"},
+      {id:s4,company:"東邦ポリマー（株）【サンプル】",kind:"メーカー",person:"中村 亮",phone:"06-0000-2004",email:"nakamura@example.jp",address:"大阪府堺市（サンプル）",categories:"PP樹脂、PE樹脂",terms:"—",notes:"PP樹脂のメーカー。購入は丸和ケミカル経由（直接取引なし）。技術相談は直接可。",status:"取引中"}
     ],
     cases:[
       {id:k1,title:"青葉化学向け IPA 定期納入（サンプル）",customerId:c1,kind:"見積・商談",status:"対応中",orderDate:todayStr(),desiredDate:addDays(7),assignee:"自分",nextAction:"次回納品日の確定連絡",memo:"四半期ごとの定期案件。価格は当四半期据え置き。",resolution:emptyResolution(),updatedAt:todayStr()},
@@ -527,11 +542,11 @@ function sampleData(){
       {id:k5,title:"青葉化学向け PP樹脂 サンプル評価（サンプル）",customerId:c1,kind:"開発案件",status:"対応中",orderDate:addDays(-15),desiredDate:addDays(10),assignee:"自分",nextAction:"評価結果のヒアリング（面談）",memo:"射出成形の自動車部品用途で評価中。",resolution:emptyResolution(),updatedAt:addDays(-2)}
     ],
     lines:[
-      {id:uid(),caseId:k1,product:"イソプロピルアルコール（IPA）",grade:"工業用",pkg:"18L缶",supplierId:s1,qty:40,unit:"缶",cost:8200,price:9800,delivery:addDays(7),status:"発注済",type:"国内",trade:null},
-      {id:uid(),caseId:k2,product:"エポキシ樹脂 主剤（新グレード）",grade:"耐候性グレード",pkg:"200kgドラム",supplierId:s2,qty:2,unit:"本",cost:198000,price:235000,delivery:addDays(21),status:"見積中",type:"国内",trade:null},
-      {id:uid(),caseId:k2,product:"硬化剤",grade:"標準グレード",pkg:"18L缶",supplierId:s2,qty:12,unit:"缶",cost:12400,price:14900,delivery:"",status:"見積中",type:"国内",trade:null},
-      {id:uid(),caseId:k3,product:"酸化防止剤 添加剤",grade:"食品包装向けグレード",pkg:"25kg袋",supplierId:s3,qty:80,unit:"袋",cost:9600,price:12800,delivery:addDays(35),status:"発注済",type:"輸入",trade:{dest:"名古屋港",origin:"韓国",incoterms:"CIF",docs:"インボイス・パッキングリスト準備中／原産地証明 申請中",gaihi:"該非判定済（非該当）",etd:addDays(14),eta:addDays(28)}},
-      {id:uid(),caseId:k5,product:"PP樹脂",grade:"射出成形グレード",pkg:"25kg袋",supplierId:s1,qty:4,unit:"袋",cost:6800,price:8400,delivery:addDays(-5),status:"納品済",type:"国内",trade:null}
+      {id:uid(),caseId:k1,product:"イソプロピルアルコール（IPA）",grade:"工業用",pkg:"18L缶",makerId:"",supplierId:s1,qty:40,unit:"缶",cost:8200,price:9800,delivery:addDays(7),status:"発注済",type:"国内",trade:null},
+      {id:uid(),caseId:k2,product:"エポキシ樹脂 主剤（新グレード）",grade:"耐候性グレード",pkg:"200kgドラム",makerId:s2,supplierId:"__direct__",qty:2,unit:"本",cost:198000,price:235000,delivery:addDays(21),status:"見積中",type:"国内",trade:null},
+      {id:uid(),caseId:k2,product:"硬化剤",grade:"標準グレード",pkg:"18L缶",makerId:s2,supplierId:"__direct__",qty:12,unit:"缶",cost:12400,price:14900,delivery:"",status:"見積中",type:"国内",trade:null},
+      {id:uid(),caseId:k3,product:"酸化防止剤 添加剤",grade:"食品包装向けグレード",pkg:"25kg袋",makerId:"",supplierId:s3,qty:80,unit:"袋",cost:9600,price:12800,delivery:addDays(35),status:"発注済",type:"輸入",trade:{dest:"名古屋港",origin:"韓国",incoterms:"CIF",docs:"インボイス・パッキングリスト準備中／原産地証明 申請中",gaihi:"該非判定済（非該当）",etd:addDays(14),eta:addDays(28)}},
+      {id:uid(),caseId:k5,product:"PP樹脂",grade:"射出成形グレード",pkg:"25kg袋",makerId:s4,supplierId:s1,qty:4,unit:"袋",cost:6800,price:8400,delivery:addDays(-5),status:"納品済",type:"国内",trade:null}
     ],
     tasks:[
       {id:uid(),title:"IPA次回納品日の確定連絡",caseId:k1,customerId:c1,assignee:"自分",due:todayStr(),priority:"高",status:"未着手",memo:"佐藤様へメール"},
@@ -553,11 +568,17 @@ function sampleData(){
       {id:uid(),title:"前任者メモ：青葉化学向け定期納入（サンプル）",content:"IPAの定期納入は四半期ごとに数量が変動する。決算月（3月）は先方購買部の締めが早まるため、納品日は中旬までに前倒しで調整すること。佐藤様は午前中の連絡を好まれる。",customerId:c1,caseId:k1,at:addDays(-30),source:"サンプル"}
     ],
     usages:[
-      {id:uid(),customerId:c1,product:"PP樹脂",use:"射出成形の自動車部品（内装部材）",supplierId:s1,note:"丸和ケミカル供給。評価結果次第で本採用の見込み。",at:addDays(-2)},
-      {id:uid(),customerId:c1,product:"イソプロピルアルコール（IPA）",use:"製造ラインの洗浄用途",supplierId:s1,note:"四半期ごとの定期納入。",at:addDays(-30)},
-      {id:uid(),customerId:c2,product:"エポキシ樹脂 主剤",use:"屋外向け塗料の主剤として採用",supplierId:s2,note:"増粘トラブル後は保管条件を合意済み。",at:addDays(-12)}
+      {id:uid(),customerId:c1,product:"PP樹脂",use:"射出成形の自動車部品（内装部材）",makerId:s4,supplierId:s1,note:"東邦ポリマー製。購入は丸和ケミカル経由。評価結果次第で本採用の見込み。",at:addDays(-2)},
+      {id:uid(),customerId:c1,product:"イソプロピルアルコール（IPA）",use:"製造ラインの洗浄用途",makerId:"",supplierId:s1,note:"四半期ごとの定期納入。",at:addDays(-30)},
+      {id:uid(),customerId:c2,product:"エポキシ樹脂 主剤",use:"屋外向け塗料の主剤として採用",makerId:s2,supplierId:s2,note:"大洋樹脂工業製・メーカー直。増粘トラブル後は保管条件を合意済み。",at:addDays(-12)}
     ],
-    inbox:[]
+    inbox:[],
+    settings:{fyStartMonth:4},
+    budgets:[
+      {id:uid(),product:"PP樹脂",makerId:s4,customerId:c1,sales:2400000,profit:360000},
+      {id:uid(),product:"イソプロピルアルコール（IPA）",makerId:"",customerId:c1,sales:4800000,profit:720000},
+      {id:uid(),product:"エポキシ樹脂 主剤（新グレード）",makerId:s2,customerId:c2,sales:1800000,profit:270000}
+    ]
   };
 }
 /* ============ helpers ============ */
@@ -569,11 +590,119 @@ function kase(id){return state.cases.find(function(x){return x.id===id;})||null;
 function custName(id){var c=cust(id);return c?c.company:"（顧客未設定）";}
 function supName(id){var s=sup(id);return s?s.company:"（仕入先未設定）";}
 function caseTitle(id){var k=kase(id);return k?k.title:"（案件なし）";}
+function caseLines(id){return state.lines.filter(function(l){return l.caseId===id;});}
+/* メーカー（作っている会社）と仕入先（実際に買う先）は別物として表示する */
+function lineMakerLabel(l){return l&&l.makerId?supName(l.makerId):"—";}
+function lineSupplierLabel(l){
+  if(!l)return "—";
+  if(l.supplierId===DIRECT)return "メーカー直";
+  return l.supplierId?supName(l.supplierId):"—";
+}
+function usageMakerLabel(u){return u&&u.makerId?supName(u.makerId):"—";}
+function usageSupplierLabel(u){
+  if(!u)return "—";
+  if(u.supplierId===DIRECT)return "メーカー直";
+  return u.supplierId?supName(u.supplierId):"—";
+}
+function casePartners(id){
+  var makers={},sups={},direct=false;
+  caseLines(id).forEach(function(l){
+    if(l.makerId){var s=sup(l.makerId);if(s)makers[s.company]=true;}
+    if(l.supplierId===DIRECT)direct=true;
+    else if(l.supplierId){var s2=sup(l.supplierId);if(s2)sups[s2.company]=true;}
+  });
+  return {makers:Object.keys(makers),suppliers:Object.keys(sups),direct:direct};
+}
+function partnersCell(id){
+  var p=casePartners(id);
+  var supTxt=p.suppliers.join("、");
+  if(p.direct)supTxt+=(supTxt?"、":"")+"メーカー直";
+  return '<div class="small"><span class="muted">メーカー：</span>'+esc(p.makers.join("、")||"—")+'</div><div class="small"><span class="muted">仕入先：</span>'+esc(supTxt||"—")+'</div>';
+}
+function partnerKindBadge(kind){
+  var cls=kind==="メーカー"?"teal":kind==="商社"?"amber":"";
+  return '<span class="badge '+cls+'">'+esc(kind||"代理店・その他")+'</span>';
+}
+/* ============ financials（引き継ぎ資料専用。通常画面には集計を出さない） ============ */
 function lineSales(l){return (Number(l.price)||0)*(Number(l.qty)||0);}
 function lineProfit(l){return ((Number(l.price)||0)-(Number(l.cost)||0))*(Number(l.qty)||0);}
-function caseLines(id){return state.lines.filter(function(l){return l.caseId===id;});}
-function caseSales(id){return caseLines(id).reduce(function(a,l){return a+lineSales(l);},0);}
-function caseProfit(id){return caseLines(id).reduce(function(a,l){return a+lineProfit(l);},0);}
+function fyStartMonth(){var s=state.settings?Number(state.settings.fyStartMonth):4;return (s>=1&&s<=12)?s:4;}
+function fyOf(dateStr){
+  if(!dateStr||String(dateStr).length<7)return null;
+  var y=parseInt(String(dateStr).slice(0,4),10),m=parseInt(String(dateStr).slice(5,7),10);
+  if(isNaN(y)||isNaN(m))return null;
+  return m>=fyStartMonth()?y:y-1;
+}
+function curFy(){return fyOf(todayStr());}
+function fyLabel(y){return y+"年度";}
+function fyRangeText(y){
+  var sm=fyStartMonth();
+  if(sm===1)return y+"年1月〜"+y+"年12月";
+  return y+"年"+sm+"月〜"+(y+1)+"年"+(sm-1)+"月";
+}
+function marginPct(sales,profit){return sales?Math.round(profit/sales*1000)/10:0;}
+function marginText(sales,profit){return sales?marginPct(sales,profit).toFixed(1)+"%":"—";}
+function productKey(product,makerId){return String(product||"")+"|"+(makerId||"");}
+/* 製品（品名×メーカー）別に、前期・今期の実績（案件の開始日＝受注日ベース）と来期予算を集める */
+function productFinancials(custId){
+  var cf=curFy();
+  var map={},order=[];
+  function rowFor(product,makerId){
+    var key=productKey(product,makerId);
+    if(!map[key]){map[key]={product:product,makerId:makerId||"",prev:{sales:0,profit:0},cur:{sales:0,profit:0},budget:null};order.push(key);}
+    return map[key];
+  }
+  state.lines.forEach(function(l){
+    var k=kase(l.caseId);if(!k)return;
+    if(custId&&k.customerId!==custId)return;
+    var fy=fyOf(k.orderDate);if(fy===null)return;
+    var bucket=fy===cf?"cur":(fy===cf-1?"prev":null);
+    if(!bucket)return;
+    var r=rowFor(l.product,l.makerId);
+    r[bucket].sales+=lineSales(l);r[bucket].profit+=lineProfit(l);
+  });
+  var custProducts={};
+  if(custId){state.lines.forEach(function(l){var k=kase(l.caseId);if(k&&k.customerId===custId)custProducts[productKey(l.product,l.makerId)]=true;});}
+  (state.budgets||[]).forEach(function(b){
+    if(custId){
+      if(b.customerId&&b.customerId!==custId)return;
+      if(!b.customerId&&!custProducts[productKey(b.product,b.makerId)])return;
+    }
+    var r=rowFor(b.product,b.makerId);
+    if(!r.budget)r.budget={sales:0,profit:0};
+    r.budget.sales+=Number(b.sales)||0;r.budget.profit+=Number(b.profit)||0;
+  });
+  return order.map(function(key){return map[key];})
+    .filter(function(r){return r.prev.sales||r.prev.profit||r.cur.sales||r.cur.profit||r.budget;})
+    .sort(function(a,b){return (b.cur.sales+b.prev.sales)-(a.cur.sales+a.prev.sales);});
+}
+function caseFinSummary(caseId){
+  var rows=caseLines(caseId).map(function(l){return {l:l,sales:lineSales(l),profit:lineProfit(l)};});
+  var ts=0,tp=0;rows.forEach(function(r){ts+=r.sales;tp+=r.profit;});
+  return {rows:rows,totalSales:ts,totalProfit:tp};
+}
+function finTableHtml(rows){
+  var cf=curFy();
+  var head='<table><thead><tr><th>品名</th><th>メーカー</th>'
+    +'<th class="num">前期（'+fyLabel(cf-1)+'）売上</th><th class="num">前期 差益</th><th class="num">前期 差益率</th>'
+    +'<th class="num">今期（'+fyLabel(cf)+'）売上</th><th class="num">今期 差益</th><th class="num">今期 差益率</th>'
+    +'<th class="num">来期（'+fyLabel(cf+1)+'）予算 売上</th><th class="num">来期予算 差益</th><th class="num">来期予算 差益率</th></tr></thead><tbody>';
+  var body=rows.map(function(r){
+    var b=r.budget||{sales:0,profit:0};
+    return '<tr><td class="bold">'+esc(r.product)+'</td><td>'+esc(r.makerId?supName(r.makerId):"—")+'</td>'
+      +'<td class="num">'+yen(r.prev.sales)+'</td><td class="num">'+yen(r.prev.profit)+'</td><td class="num">'+marginText(r.prev.sales,r.prev.profit)+'</td>'
+      +'<td class="num">'+yen(r.cur.sales)+'</td><td class="num">'+yen(r.cur.profit)+'</td><td class="num">'+marginText(r.cur.sales,r.cur.profit)+'</td>'
+      +'<td class="num">'+(r.budget?yen(b.sales):"—")+'</td><td class="num">'+(r.budget?yen(b.profit):"—")+'</td><td class="num">'+(r.budget?marginText(b.sales,b.profit):"—")+'</td></tr>';
+  }).join("");
+  var tp={s:0,p:0},tc={s:0,p:0},tb={s:0,p:0};
+  rows.forEach(function(r){tp.s+=r.prev.sales;tp.p+=r.prev.profit;tc.s+=r.cur.sales;tc.p+=r.cur.profit;if(r.budget){tb.s+=r.budget.sales;tb.p+=r.budget.profit;}});
+  var foot='<tr><td colspan="2"><strong>合計</strong></td>'
+    +'<td class="num"><strong>'+yen(tp.s)+'</strong></td><td class="num"><strong>'+yen(tp.p)+'</strong></td><td class="num"><strong>'+marginText(tp.s,tp.p)+'</strong></td>'
+    +'<td class="num"><strong>'+yen(tc.s)+'</strong></td><td class="num"><strong>'+yen(tc.p)+'</strong></td><td class="num"><strong>'+marginText(tc.s,tc.p)+'</strong></td>'
+    +'<td class="num"><strong>'+yen(tb.s)+'</strong></td><td class="num"><strong>'+yen(tb.p)+'</strong></td><td class="num"><strong>'+marginText(tb.s,tb.p)+'</strong></td></tr>';
+  return head+body+foot+"</tbody></table>"
+    +'<p style="color:#5c6b7a;font-size:12px;margin-top:6px">期の区切り：'+fyRangeText(cf-1)+'（前期）／'+fyRangeText(cf)+'（今期）。実績は製品明細（売単価×数量／（売単価−仕入単価）×数量）と案件の開始日（受注日）から自動集計。来期予算は設定画面で登録した製品別予算です。</p>';
+}
 function isOverdue(t){return t.status!=="完了"&&t.due&&t.due<todayStr();}
 function isCaseClosed(k){return k.status==="解決済み"||k.status==="クローズ";}
 function caseProducts(id){var seen={},out=[];caseLines(id).forEach(function(l){if(l.product&&!seen[l.product]){seen[l.product]=1;out.push(l.product);}});return out;}
@@ -607,7 +736,7 @@ function copyText(txt,okMsg){
 }
 function fallbackCopy(txt,okMsg){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(okMsg);}catch(e){toast("コピーできませんでした");}ta.remove();}
 /* ============ navigation ============ */
-var TITLES={dashboard:"案件ボード",inbox:"丸投げボックス",search:"検索結果",customers:"顧客カルテ",suppliers:"仕入先・メーカー",cases:"案件",tasks:"タスク・ToDo",handover:"引き継ぎ資料",analytics:"売上集計",import:"データ取り込み",help:"使い方",settings:"設定・バックアップ"};
+var TITLES={dashboard:"案件ボード",inbox:"丸投げボックス",search:"検索結果",customers:"顧客カルテ",suppliers:"取引先（メーカー・仕入先）",cases:"案件",tasks:"タスク・ToDo",handover:"引き継ぎ資料",import:"データ取り込み",help:"使い方",settings:"設定・バックアップ"};
 function go(view){
   document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active");});
   var el=document.getElementById("view-"+view); if(el)el.classList.add("active");
@@ -633,7 +762,19 @@ function field(label,name,val,opts){
   if(opts.type==="select"){inner='<select name="'+name+'">'+opts.options.map(function(o){return '<option value="'+esc(o)+'"'+(o===val?" selected":"")+'>'+esc(o||"（未選択）")+'</option>';}).join("")+'</select>';}
   else if(opts.type==="textarea"){inner='<textarea name="'+name+'" placeholder="'+esc(opts.ph||"")+'">'+esc(val||"")+'</textarea>';}
   else if(opts.type==="custSelect"){inner='<select name="'+name+'"><option value="">（未選択）</option>'+state.customers.map(function(c){return '<option value="'+c.id+'"'+(c.id===val?" selected":"")+'>'+esc(c.company)+'</option>';}).join("")+'</select>';}
-  else if(opts.type==="supSelect"){inner='<select name="'+name+'"><option value="">（未選択）</option>'+state.suppliers.map(function(s){return '<option value="'+s.id+'"'+(s.id===val?" selected":"")+'>'+esc(s.company)+'</option>';}).join("")+'</select>';}
+  else if(opts.type==="supSelect"){inner='<select name="'+name+'"><option value="">（未選択）</option>'+state.suppliers.map(function(s){return '<option value="'+s.id+'"'+(s.id===val?" selected":"")+'>'+esc(s.company)+'（'+esc(s.kind||"代理店・その他")+'）</option>';}).join("")+'</select>';}
+  else if(opts.type==="makerSelect"){
+    var makers=state.suppliers.filter(function(s){return s.kind==="メーカー";});
+    var hasCur=val&&makers.some(function(s){return s.id===val;});
+    inner='<select name="'+name+'"><option value="">（未設定）</option>'
+      +(val&&!hasCur?'<option value="'+esc(val)+'" selected>'+esc(supName(val))+'（現在の設定）</option>':"")
+      +makers.map(function(s){return '<option value="'+s.id+'"'+(s.id===val?" selected":"")+'>'+esc(s.company)+'</option>';}).join("")+'</select>'
+      +(makers.length?"":'<div class="small muted" style="margin-top:4px">種別「メーカー」の取引先がまだ登録されていません。先に「取引先」画面でメーカーを登録してください。</div>');
+  }
+  else if(opts.type==="buySelect"){
+    inner='<select name="'+name+'"><option value="">（未選択）</option><option value="'+DIRECT+'"'+(val===DIRECT?" selected":"")+'>メーカーから直接</option>'
+      +state.suppliers.map(function(s){return '<option value="'+s.id+'"'+(s.id===val?" selected":"")+'>'+esc(s.company)+'（'+esc(s.kind||"代理店・その他")+'）</option>';}).join("")+'</select>';
+  }
   else if(opts.type==="caseSelect"){inner='<select name="'+name+'"><option value="">（案件なし）</option>'+state.cases.map(function(k){return '<option value="'+k.id+'"'+(k.id===val?" selected":"")+'>'+esc(k.title)+'</option>';}).join("")+'</select>';}
   else{inner='<input name="'+name+'" type="'+(opts.type||"text")+'" value="'+esc(val||"")+'" placeholder="'+esc(opts.ph||"")+'">';}
   return '<div class="field'+(opts.full?" full":"")+'"><label>'+esc(label)+req+'</label>'+inner+'</div>';
@@ -698,8 +839,8 @@ function renderBoard(){
   document.getElementById("boardBody").innerHTML=rows.length?rows.map(function(k){
     var prods=caseProducts(k.id);
     var stall=isStalled(k);
-    return '<tr class="clickable" data-case="'+k.id+'"><td>'+kindBadge(k.kind)+'</td><td class="bold">'+esc(k.title)+(stall?' <span class="badge red">停滞</span>':"")+'</td><td>'+esc(custName(k.customerId))+'</td><td>'+esc(prods.slice(0,3).join("、")||"—")+(prods.length>3?' <span class="muted small">ほか</span>':"")+'</td><td>'+statusBadge(k.status)+'</td><td>'+esc(k.nextAction||"—")+'</td><td class="'+(k.desiredDate&&k.desiredDate<todayStr()&&!isCaseClosed(k)?"overdue":"")+'">'+esc(k.desiredDate||"—")+'</td><td class="small muted">'+esc(lastActivity(k)||"—")+'</td><td><button class="btn sm" data-edit-case="'+k.id+'">編集</button></td></tr>';
-  }).join(""):'<tr><td colspan="9"><div class="empty">該当する案件がありません。絞り込みを変えるか、案件を追加してください。</div></td></tr>';
+    return '<tr class="clickable" data-case="'+k.id+'"><td>'+kindBadge(k.kind)+'</td><td class="bold">'+esc(k.title)+(stall?' <span class="badge red">停滞</span>':"")+'</td><td>'+esc(custName(k.customerId))+'</td><td>'+esc(prods.slice(0,3).join("、")||"—")+(prods.length>3?' <span class="muted small">ほか</span>':"")+'</td><td>'+partnersCell(k.id)+'</td><td>'+statusBadge(k.status)+'</td><td>'+esc(k.nextAction||"—")+'</td><td class="'+(k.desiredDate&&k.desiredDate<todayStr()&&!isCaseClosed(k)?"overdue":"")+'">'+esc(k.desiredDate||"—")+'</td><td class="small muted">'+esc(lastActivity(k)||"—")+'</td><td><button class="btn sm" data-edit-case="'+k.id+'">編集</button></td></tr>';
+  }).join(""):'<tr><td colspan="10"><div class="empty">該当する案件がありません。絞り込みを変えるか、案件を追加してください。</div></td></tr>';
 }
 /* ============ brain: alerts ============ */
 function buildAlerts(){
@@ -724,45 +865,6 @@ function renderAlerts(){
   var a=buildAlerts();
   document.getElementById("dashAlerts").innerHTML=a.length?a.map(function(x){return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="badge '+(x.level==="red"?"red":"amber")+'">'+(x.level==="red"?"要対応":"注意")+'</span>　'+esc(x.text)+'</div>';}).join(""):'<p class="muted" style="margin:0">アラートはありません。</p>';
 }
-/* ============ analytics (sub screen) ============ */
-function aggInRange(k,from,to){var d=(k&&k.orderDate)||"";if(from&&(!d||d<from))return false;if(to&&(!d||d>to))return false;return true;}
-function aggTable(rows){
-  if(!rows.length)return '<p class="muted small">該当データがありません。</p>';
-  return '<table><thead><tr><th>名称</th><th class="num">売上</th><th class="num">粗利</th><th class="num">粗利率</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td class="num">'+yen(r.sales)+'</td><td class="num">'+yen(r.profit)+'</td><td class="num">'+(r.sales?Math.round(r.profit/r.sales*100):0)+'%</td></tr>';}).join("")+"</tbody></table>";
-}
-function renderAgg(){
-  var fromEl=document.getElementById("aggFrom"),toEl=document.getElementById("aggTo");
-  if(!fromEl)return;
-  var from=fromEl.value,to=toEl.value;
-  var active=state.cases.filter(function(k){return !isCaseClosed(k);});
-  document.getElementById("stSales").textContent=yen(active.reduce(function(a,k){return a+caseSales(k.id);},0));
-  var byC={},byS={},byP={},byM={};
-  state.lines.forEach(function(l){var k=kase(l.caseId);if(!aggInRange(k,from,to))return;var s=lineSales(l),p=lineProfit(l);
-    var cn=k?custName(k.customerId):"（不明）";byC[cn]=byC[cn]||{name:cn,sales:0,profit:0};byC[cn].sales+=s;byC[cn].profit+=p;
-    var sn=supName(l.supplierId);byS[sn]=byS[sn]||{name:sn,sales:0,profit:0};byS[sn].sales+=s;byS[sn].profit+=p;
-    byP[l.product]=byP[l.product]||{name:l.product,sales:0,profit:0};byP[l.product].sales+=s;byP[l.product].profit+=p;
-    var m=(k&&k.orderDate)?k.orderDate.slice(0,7):"受注日なし";byM[m]=byM[m]||{sales:0,profit:0};byM[m].sales+=s;byM[m].profit+=p;
-  });
-  function sorted(o){return Object.keys(o).map(function(k){return o[k];}).sort(function(a,b){return b.sales-a.sales;}).slice(0,10);}
-  document.getElementById("aggCustomers").innerHTML=aggTable(sorted(byC));
-  document.getElementById("aggSuppliers").innerHTML=aggTable(sorted(byS));
-  document.getElementById("aggProducts").innerHTML=aggTable(sorted(byP));
-  var months=Object.keys(byM).filter(function(m){return m!=="受注日なし";}).sort();
-  if(!months.length){document.getElementById("aggChart").innerHTML='<p class="muted small">受注日のある案件がありません。</p>';return;}
-  var max=0;months.forEach(function(m){if(byM[m].sales>max)max=byM[m].sales;});
-  var W=720,H=170,bw=Math.min(90,(W-40)/months.length-14);
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:720px" role="img" aria-label="月別売上グラフ">';
-  months.forEach(function(m,i){var x=30+i*((W-40)/months.length);var h=max?Math.round(byM[m].sales/max*110):0;var hp=max?Math.round(Math.max(byM[m].profit,0)/max*110):0;
-    svg+='<rect x="'+x+'" y="'+(135-h)+'" width="'+bw+'" height="'+h+'" fill="#0e6e6e" rx="3"><title>'+m+' 売上 '+yen(byM[m].sales)+'</title></rect>';
-    svg+='<rect x="'+(x+bw*0.25)+'" y="'+(135-hp)+'" width="'+(bw*0.5)+'" height="'+hp+'" fill="#9fc6c2" rx="3"><title>'+m+' 粗利 '+yen(byM[m].profit)+'</title></rect>';
-    svg+='<text x="'+(x+bw/2)+'" y="152" font-size="11" text-anchor="middle" fill="currentColor">'+m+'</text>';
-    svg+='<text x="'+(x+bw/2)+'" y="'+(128-h)+'" font-size="10" text-anchor="middle" fill="currentColor">'+Math.round(byM[m].sales/10000)+'万</text>';});
-  svg+='<line x1="20" y1="135" x2="'+(W-10)+'" y2="135" stroke="#8fa6ba"/></svg>';
-  svg+='<div class="small muted">濃い棒＝売上／薄い棒＝粗利（万円表示は概数）</div>';
-  document.getElementById("aggChart").innerHTML=svg;
-}
-document.getElementById("aggApply").onclick=renderAgg;
-document.getElementById("aggClear").onclick=function(){document.getElementById("aggFrom").value="";document.getElementById("aggTo").value="";renderAgg();};
 /* ============ render: customers (karte) ============ */
 var selCustomer=null,selSupplier=null,selCase=null;
 function renderCustomers(){
@@ -778,15 +880,19 @@ function renderCustomers(){
   renderCustomerDetail();
 }
 function usageRow(u,showCust){
-  var s=u.supplierId?sup(u.supplierId):null;
-  return '<tr><td class="bold">'+esc(u.product)+'</td>'+(showCust?'<td>'+esc(custName(u.customerId))+'</td>':"")+'<td>'+esc(u.use)+'</td><td>'+esc(s?s.company:"—")+'</td><td>'+esc(u.note||"")+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit-usage="'+u.id+'">編集</button> <button class="btn sm danger" data-del-usage="'+u.id+'">削除</button></td></tr>';
+  return '<tr><td class="bold">'+esc(u.product)+'</td>'+(showCust?'<td>'+esc(custName(u.customerId))+'</td>':"")+'<td>'+esc(u.use)+'</td><td>'+esc(usageMakerLabel(u))+'</td><td>'+esc(usageSupplierLabel(u))+'</td><td>'+esc(u.note||"")+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit-usage="'+u.id+'">編集</button> <button class="btn sm danger" data-del-usage="'+u.id+'">削除</button></td></tr>';
 }
 function renderCustomerDetail(){
   var box=document.getElementById("custDetail");var c=cust(selCustomer);
   if(!c){box.innerHTML="";return;}
   var ks=state.cases.filter(function(k){return k.customerId===c.id;}).sort(function(a,b){return (lastActivity(b)||"")<(lastActivity(a)||"")?-1:1;});
   var us=state.usages.filter(function(u){return u.customerId===c.id;});
-  var supIds={};state.lines.forEach(function(l){if(ks.some(function(k){return k.id===l.caseId;})&&l.supplierId)supIds[l.supplierId]=true;});
+  var makerIds={},supIds={},hasDirect=false;
+  state.lines.forEach(function(l){if(ks.some(function(k){return k.id===l.caseId;})){
+    if(l.makerId)makerIds[l.makerId]=true;
+    if(l.supplierId===DIRECT)hasDirect=true; else if(l.supplierId)supIds[l.supplierId]=true;
+  }});
+  var makers=Object.keys(makerIds).map(sup).filter(Boolean);
   var sups=Object.keys(supIds).map(sup).filter(Boolean);
   var hs=state.histories.filter(function(h){return h.customerId===c.id;}).sort(function(a,b){return (b.dt||"")<(a.dt||"")?-1:1;});
   var ts=state.tasks.filter(function(t){return t.customerId===c.id||ks.some(function(k){return k.id===t.caseId;});}).sort(function(a,b){return (a.due||"9999")<(b.due||"9999")?-1:1;});
@@ -796,7 +902,7 @@ function renderCustomerDetail(){
   box.innerHTML='<div class="panel"><div class="ph"><h2>顧客カルテ：'+esc(c.company)+'</h2><span class="sp"><button class="btn sm" data-handover-customer="'+c.id+'">この顧客の引き継ぎ資料</button><button class="btn sm" data-edit-cust="'+c.id+'">編集</button><button class="btn sm danger" data-del-cust="'+c.id+'">削除</button></span></div><div class="pb">'
     +'<dl class="kv"><dt>部署／担当者</dt><dd>'+esc(c.dept||"")+'　'+esc(c.person||"")+'</dd><dt>電話／メール</dt><dd>'+esc(c.phone||"")+'　'+esc(c.email||"")+'</dd><dt>住所</dt><dd>'+esc(c.address||"")+'</dd><dt>取引条件</dt><dd>'+esc(c.terms||"")+'</dd><dt>注意点</dt><dd>'+esc(c.notes||"")+'</dd><dt>ステータス</dt><dd>'+esc(c.status)+'</dd></dl>'
     +'<h3 style="margin:18px 0 6px;font-size:14px">用途・採用情報（'+us.length+'件）</h3>'
-    +(us.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>用途</th><th>仕入先</th><th>備考</th><th></th></tr></thead><tbody>'+us.map(function(u){return usageRow(u,false);}).join("")+'</tbody></table></div>'):'<p class="muted small">まだ登録がありません。「A社ではPP樹脂が○○用途に使われている」のような情報をここに貯めます。引き継ぎ資料には必ず載ります。</p>')
+    +(us.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>用途</th><th>メーカー</th><th>仕入先</th><th>備考</th><th></th></tr></thead><tbody>'+us.map(function(u){return usageRow(u,false);}).join("")+'</tbody></table></div>'):'<p class="muted small">まだ登録がありません。「A社ではPP樹脂が○○用途に使われている」のような情報をここに貯めます。引き継ぎ資料には必ず載ります。</p>')
     +'<p style="margin-top:8px"><button class="btn sm primary" data-add-usage="'+c.id+'">＋ 用途・採用情報を追加</button></p>'
     +'<h3 style="margin:18px 0 6px;font-size:14px">この顧客の案件（'+ks.length+'件）</h3>'
     +(ks.length?ks.map(function(k){
@@ -804,10 +910,11 @@ function renderCustomerDetail(){
       return '<div style="padding:7px 0;border-bottom:1px solid var(--line)">'+kindBadge(k.kind)+' <span class="bold clickable" data-case-link="'+k.id+'" style="color:var(--accent)">'+esc(k.title)+'</span>　'+statusBadge(k.status)+(isStalled(k)?' <span class="badge red">停滞</span>':"")+'<div class="small muted">次にやること：'+esc(k.nextAction||"—")+' ／ 期限：'+esc(k.desiredDate||"—")+' ／ 最終更新：'+esc(lastActivity(k)||"—")+'</div>'+res+'</div>';
     }).join(""):'<p class="muted small">案件はまだありません。</p>')
     +'<p style="margin-top:8px"><button class="btn sm" data-add-case-cust="'+c.id+'">＋ この顧客の案件を追加</button></p>'
-    +'<h3 style="margin:18px 0 6px;font-size:14px">関係する仕入先・メーカー</h3>'+(sups.length?sups.map(function(s){return '<span class="badge teal" style="margin:0 6px 6px 0;cursor:pointer" data-sup-link="'+s.id+'">'+esc(s.company)+'</span>';}).join(""):'<p class="muted small">まだありません。</p>')
+    +'<h3 style="margin:18px 0 6px;font-size:14px">関係するメーカー</h3>'+(makers.length?makers.map(function(s){return '<span class="badge teal" style="margin:0 6px 6px 0;cursor:pointer" data-sup-link="'+s.id+'">'+esc(s.company)+'</span>';}).join(""):'<p class="muted small">まだありません。</p>')
+    +'<h3 style="margin:18px 0 6px;font-size:14px">関係する仕入先</h3>'+((sups.length||hasDirect)?sups.map(function(s){return '<span class="badge amber" style="margin:0 6px 6px 0;cursor:pointer" data-sup-link="'+s.id+'">'+esc(s.company)+'</span>';}).join("")+(hasDirect?'<span class="badge">メーカー直の購入あり</span>':""):'<p class="muted small">まだありません。</p>')
     +'<h3 style="margin:18px 0 6px;font-size:14px">対応・面談履歴（時系列）</h3>'+(hs.length?('<ul class="timeline">'+hs.map(function(h){return '<li><div class="small muted">'+esc((h.dt||"").replace("T"," "))+' ／ '+esc(h.type)+' ／ '+esc(caseTitle(h.caseId))+'</div><div>'+esc(h.content)+'</div>'+(h.next?'<div class="small">次回：'+esc(h.next)+'</div>':"")+'</li>';}).join("")+"</ul>"):'<p class="muted small">履歴はまだありません。</p>')
     +'<h3 style="margin:18px 0 6px;font-size:14px">タスク</h3>'+(ts.length?ts.map(function(t){return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><label style="display:inline-flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-task-check="'+t.id+'"'+(t.status==="完了"?" checked":"")+'><span class="'+(t.status==="完了"?"done-t":"bold")+'">'+esc(t.title)+'</span></label>　<span class="'+(isOverdue(t)?"overdue":"muted small")+'">期限 '+esc(t.due||"—")+'</span>　'+statusBadge(t.status)+' <span class="small muted">'+esc(caseTitle(t.caseId))+'</span></div>';}).join(""):'<p class="muted small">タスクはまだありません。</p>')
-    +'<h3 style="margin:18px 0 6px;font-size:14px">製品明細</h3>'+(ls.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>案件</th><th>仕入先</th><th class="num">数量</th><th>納期</th><th>状態</th></tr></thead><tbody>'+ls.map(function(l){return '<tr><td class="bold">'+esc(l.product)+'</td><td>'+esc(caseTitle(l.caseId))+'</td><td>'+esc(supName(l.supplierId))+'</td><td class="num">'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+statusBadge(l.status)+'</td></tr>';}).join("")+"</tbody></table></div>"):'<p class="muted small">明細はまだありません。</p>')
+    +'<h3 style="margin:18px 0 6px;font-size:14px">製品明細</h3>'+(ls.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>案件</th><th>メーカー</th><th>仕入先</th><th class="num">数量</th><th>納期</th><th>状態</th></tr></thead><tbody>'+ls.map(function(l){return '<tr><td class="bold">'+esc(l.product)+'</td><td>'+esc(caseTitle(l.caseId))+'</td><td>'+esc(lineMakerLabel(l))+'</td><td>'+esc(lineSupplierLabel(l))+'</td><td class="num">'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+statusBadge(l.status)+'</td></tr>';}).join("")+"</tbody></table></div>"):'<p class="muted small">明細はまだありません。</p>')
     +(nts.length?'<h3 style="margin:18px 0 6px;font-size:14px">取り込みメモ・過去の申し送り</h3>'+nts.map(function(n){return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="bold small">'+esc(n.title)+' <span class="muted">（'+esc(n.at||"")+'）</span></div><div class="small" style="white-space:pre-wrap">'+esc(n.content)+'</div></div>';}).join(""):"")
     +(ibs.length?'<h3 style="margin:18px 0 6px;font-size:14px">丸投げ原文</h3>'+ibs.map(function(n){return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="bold small">丸投げ原文 <span class="muted">（'+esc(n.at||"")+'）</span></div><div class="small" style="white-space:pre-wrap">'+esc(n.text)+'</div></div>';}).join(""):"")
     +'</div></div>';
@@ -818,24 +925,24 @@ function renderSuppliers(){
   var sf=document.getElementById("supStatusFilter").value;
   var rows=state.suppliers.filter(function(s){return (!sf||s.status===sf)&&(!q||(s.company+" "+s.person+" "+s.categories).toLowerCase().includes(q));});
   document.getElementById("supBody").innerHTML=rows.length?rows.map(function(s){
-    var ls=state.lines.filter(function(l){return l.supplierId===s.id;});
+    var ls=state.lines.filter(function(l){return l.supplierId===s.id||l.makerId===s.id;});
     var cs={};ls.forEach(function(l){var k=kase(l.caseId);if(k)cs[k.customerId]=true;});
-    return '<tr class="clickable" data-sup="'+s.id+'"><td class="bold">'+esc(s.company)+'</td><td>'+esc(s.person||"—")+'</td><td>'+esc(s.categories||"—")+'</td><td>'+statusBadge(s.status)+'</td><td class="num">'+ls.length+'</td><td class="num">'+Object.keys(cs).length+'</td><td><button class="btn sm" data-edit-sup="'+s.id+'">編集</button></td></tr>';
-  }).join(""):'<tr><td colspan="7"><div class="empty">該当する仕入先がありません。</div></td></tr>';
+    return '<tr class="clickable" data-sup="'+s.id+'"><td class="bold">'+esc(s.company)+'</td><td>'+partnerKindBadge(s.kind)+'</td><td>'+esc(s.person||"—")+'</td><td>'+esc(s.categories||"—")+'</td><td>'+statusBadge(s.status)+'</td><td class="num">'+ls.length+'</td><td class="num">'+Object.keys(cs).length+'</td><td><button class="btn sm" data-edit-sup="'+s.id+'">編集</button></td></tr>';
+  }).join(""):'<tr><td colspan="8"><div class="empty">該当する取引先がありません。</div></td></tr>';
   renderSupplierDetail();
 }
 function renderSupplierDetail(){
   var box=document.getElementById("supDetail");var s=sup(selSupplier);
   if(!s){box.innerHTML="";return;}
-  var ls=state.lines.filter(function(l){return l.supplierId===s.id;});
+  var ls=state.lines.filter(function(l){return l.supplierId===s.id||l.makerId===s.id;});
   var cs={};ls.forEach(function(l){var k=kase(l.caseId);if(k)cs[k.customerId]=true;});
   var custs=Object.keys(cs).map(cust).filter(Boolean);
-  var us=state.usages.filter(function(u){return u.supplierId===s.id;});
-  box.innerHTML='<div class="panel"><div class="ph"><h2>'+esc(s.company)+'</h2><span class="sp"><button class="btn sm" data-edit-sup="'+s.id+'">編集</button><button class="btn sm danger" data-del-sup="'+s.id+'">削除</button></span></div><div class="pb">'
-    +'<dl class="kv"><dt>担当者</dt><dd>'+esc(s.person||"")+'</dd><dt>電話／メール</dt><dd>'+esc(s.phone||"")+'　'+esc(s.email||"")+'</dd><dt>住所</dt><dd>'+esc(s.address||"")+'</dd><dt>取扱品目</dt><dd>'+esc(s.categories||"")+'</dd><dt>取引条件</dt><dd>'+esc(s.terms||"")+'</dd><dt>注意点</dt><dd>'+esc(s.notes||"")+'</dd><dt>ステータス</dt><dd>'+esc(s.status)+'</dd></dl>'
+  var us=state.usages.filter(function(u){return u.supplierId===s.id||u.makerId===s.id;});
+  box.innerHTML='<div class="panel"><div class="ph"><h2>'+esc(s.company)+' '+partnerKindBadge(s.kind)+'</h2><span class="sp"><button class="btn sm" data-edit-sup="'+s.id+'">編集</button><button class="btn sm danger" data-del-sup="'+s.id+'">削除</button></span></div><div class="pb">'
+    +'<dl class="kv"><dt>種別</dt><dd>'+esc(s.kind||"代理店・その他")+'</dd><dt>担当者</dt><dd>'+esc(s.person||"")+'</dd><dt>電話／メール</dt><dd>'+esc(s.phone||"")+'　'+esc(s.email||"")+'</dd><dt>住所</dt><dd>'+esc(s.address||"")+'</dd><dt>取扱品目</dt><dd>'+esc(s.categories||"")+'</dd><dt>取引条件</dt><dd>'+esc(s.terms||"")+'</dd><dt>注意点</dt><dd>'+esc(s.notes||"")+'</dd><dt>ステータス</dt><dd>'+esc(s.status)+'</dd></dl>'
     +'<h3 style="margin:16px 0 6px;font-size:14px">取引先の顧客（明細経由）</h3>'+(custs.length?custs.map(function(c){return '<span class="badge teal" style="margin:0 6px 6px 0;cursor:pointer" data-cust-link="'+c.id+'">'+esc(c.company)+'</span>';}).join(""):'<p class="muted small">まだありません。</p>')
-    +(us.length?'<h3 style="margin:16px 0 6px;font-size:14px">この仕入先が関係する用途・採用情報</h3><div class="tbl-scroll"><table><thead><tr><th>品名</th><th>顧客</th><th>用途</th><th>仕入先</th><th>備考</th><th></th></tr></thead><tbody>'+us.map(function(u){return usageRow(u,true);}).join("")+'</tbody></table></div>':"")
-    +'<h3 style="margin:16px 0 6px;font-size:14px">供給中の製品明細</h3>'+(ls.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>案件</th><th>顧客</th><th class="num">数量</th><th>納期</th><th>状態</th></tr></thead><tbody>'+ls.map(function(l){var k=kase(l.caseId);return '<tr><td class="bold">'+esc(l.product)+'</td><td>'+esc(k?k.title:"")+'</td><td>'+esc(k?custName(k.customerId):"")+'</td><td class="num">'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+statusBadge(l.status)+'</td></tr>';}).join("")+"</tbody></table></div>"):'<p class="muted small">明細はまだありません。</p>')
+    +(us.length?'<h3 style="margin:16px 0 6px;font-size:14px">この取引先が関係する用途・採用情報</h3><div class="tbl-scroll"><table><thead><tr><th>品名</th><th>顧客</th><th>用途</th><th>メーカー</th><th>仕入先</th><th>備考</th><th></th></tr></thead><tbody>'+us.map(function(u){return usageRow(u,true);}).join("")+'</tbody></table></div>':"")
+    +'<h3 style="margin:16px 0 6px;font-size:14px">関係する製品明細（メーカー／仕入先として）</h3>'+(ls.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>案件</th><th>顧客</th><th>メーカー</th><th>仕入先</th><th class="num">数量</th><th>納期</th><th>状態</th></tr></thead><tbody>'+ls.map(function(l){var k=kase(l.caseId);return '<tr><td class="bold">'+esc(l.product)+'</td><td>'+esc(k?k.title:"")+'</td><td>'+esc(k?custName(k.customerId):"")+'</td><td>'+esc(lineMakerLabel(l))+'</td><td>'+esc(lineSupplierLabel(l))+'</td><td class="num">'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+statusBadge(l.status)+'</td></tr>';}).join("")+"</tbody></table></div>"):'<p class="muted small">明細はまだありません。</p>')
     +'</div></div>';
 }
 /* ============ render: cases ============ */
@@ -845,8 +952,8 @@ function renderCases(){
   var sf=document.getElementById("caseStatusFilter").value;
   var rows=state.cases.filter(function(k){return (!kf||k.kind===kf)&&(!sf||k.status===sf)&&(!q||(k.title+" "+custName(k.customerId)).toLowerCase().includes(q));});
   document.getElementById("caseBody").innerHTML=rows.length?rows.map(function(k){
-    return '<tr class="clickable" data-case="'+k.id+'"><td>'+kindBadge(k.kind)+'</td><td class="bold">'+esc(k.title)+(isStalled(k)?' <span class="badge red">停滞</span>':"")+'</td><td>'+esc(custName(k.customerId))+'</td><td>'+statusBadge(k.status)+'</td><td class="'+(k.desiredDate&&k.desiredDate<todayStr()&&!isCaseClosed(k)?"overdue":"")+'">'+esc(k.desiredDate||"—")+'</td><td>'+esc(k.nextAction||"—")+'</td><td class="small muted">'+esc(lastActivity(k)||"—")+'</td><td><button class="btn sm" data-edit-case="'+k.id+'">編集</button></td></tr>';
-  }).join(""):'<tr><td colspan="8"><div class="empty">該当する案件がありません。</div></td></tr>';
+    return '<tr class="clickable" data-case="'+k.id+'"><td>'+kindBadge(k.kind)+'</td><td class="bold">'+esc(k.title)+(isStalled(k)?' <span class="badge red">停滞</span>':"")+'</td><td>'+esc(custName(k.customerId))+'</td><td>'+partnersCell(k.id)+'</td><td>'+statusBadge(k.status)+'</td><td class="'+(k.desiredDate&&k.desiredDate<todayStr()&&!isCaseClosed(k)?"overdue":"")+'">'+esc(k.desiredDate||"—")+'</td><td>'+esc(k.nextAction||"—")+'</td><td class="small muted">'+esc(lastActivity(k)||"—")+'</td><td><button class="btn sm" data-edit-case="'+k.id+'">編集</button></td></tr>';
+  }).join(""):'<tr><td colspan="9"><div class="empty">該当する案件がありません。</div></td></tr>';
   renderCaseDetail();
 }
 function lineRow(l){
@@ -854,7 +961,7 @@ function lineRow(l){
   if((l.type==="輸出"||l.type==="輸入")&&l.trade){
     trade='<div class="small muted" style="margin-top:4px">'+esc(l.type)+'：仕向地 '+esc(l.trade.dest||"—")+'／原産国 '+esc(l.trade.origin||"—")+'／'+esc(l.trade.incoterms||"")+'／書類：'+esc(l.trade.docs||"—")+'／該非：'+esc(l.trade.gaihi||"—")+'／ETD '+esc(l.trade.etd||"—")+'／ETA '+esc(l.trade.eta||"—")+'</div>';
   }
-  return '<tr><td class="bold">'+esc(l.product)+(l.grade?'<div class="small muted">'+esc(l.grade)+'</div>':"")+'<div class="small muted">'+esc(l.pkg||"")+' ／ '+esc(l.type)+'</div>'+trade+'</td><td>'+esc(supName(l.supplierId))+'</td><td class="num">'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td class="num">'+yen(l.cost)+'</td><td class="num">'+yen(l.price)+'</td><td class="num">'+yen(lineSales(l))+'</td><td class="num">'+yen(lineProfit(l))+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+statusBadge(l.status)+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit-line="'+l.id+'">編集</button> <button class="btn sm danger" data-del-line="'+l.id+'">削除</button></td></tr>';
+  return '<tr><td class="bold">'+esc(l.product)+(l.grade?'<div class="small muted">'+esc(l.grade)+'</div>':"")+'<div class="small muted">'+esc(l.pkg||"")+' ／ '+esc(l.type)+'</div>'+trade+'</td><td>'+esc(lineMakerLabel(l))+'</td><td>'+esc(lineSupplierLabel(l))+'</td><td class="num">'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td class="num">'+yen(l.cost)+'</td><td class="num">'+yen(l.price)+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+statusBadge(l.status)+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit-line="'+l.id+'">編集</button> <button class="btn sm danger" data-del-line="'+l.id+'">削除</button></td></tr>';
 }
 function resolutionHtml(k){
   var r=k.resolution||emptyResolution();
@@ -875,9 +982,9 @@ function renderCaseDetail(){
     +'<h3 style="font-size:14px;margin:16px 0 6px">解決記録</h3>'+resolutionHtml(k)
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="btn primary sm" data-add-line="'+k.id+'">＋ 製品明細を追加</button><button class="btn sm" data-add-task-case="'+k.id+'">＋ タスクを追加</button><button class="btn sm" data-add-hist-case="'+k.id+'">＋ 対応履歴を追加</button></div>'
     +'<h3 style="font-size:14px;margin:10px 0 6px">製品明細（'+ls.length+'行）</h3>'
-    +(ls.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>仕入先</th><th class="num">数量</th><th class="num">仕入単価</th><th class="num">売単価</th><th class="num">売上</th><th class="num">粗利</th><th>納期</th><th>状態</th><th></th></tr></thead><tbody>'+ls.map(lineRow).join("")+'</tbody></table></div>'):'<p class="muted small">明細はまだありません。「製品明細を追加」から入れてください。</p>')
+    +(ls.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>メーカー</th><th>仕入先</th><th class="num">数量</th><th class="num">仕入単価</th><th class="num">売単価</th><th>納期</th><th>状態</th><th></th></tr></thead><tbody>'+ls.map(lineRow).join("")+'</tbody></table></div>'):'<p class="muted small">明細はまだありません。「製品明細を追加」から入れてください。</p>')
     +(hasTrade?'<p class="small muted" style="margin-top:8px">輸出入の情報は、区分が輸出／輸入の明細行にだけ表示されます（上の明細欄の各行の下に記載）。</p>':"")
-    +(us.length?'<h3 style="font-size:14px;margin:18px 0 6px">この案件に関係する用途・採用情報</h3><div class="tbl-scroll"><table><thead><tr><th>品名</th><th>用途</th><th>仕入先</th><th>備考</th><th></th></tr></thead><tbody>'+us.map(function(u){return usageRow(u,false);}).join("")+'</tbody></table></div>':"")
+    +(us.length?'<h3 style="font-size:14px;margin:18px 0 6px">この案件に関係する用途・採用情報</h3><div class="tbl-scroll"><table><thead><tr><th>品名</th><th>用途</th><th>メーカー</th><th>仕入先</th><th>備考</th><th></th></tr></thead><tbody>'+us.map(function(u){return usageRow(u,false);}).join("")+'</tbody></table></div>':"")
     +'<h3 style="font-size:14px;margin:18px 0 6px">経緯タイムライン（対応履歴）</h3>'+(hs.length?('<ul class="timeline">'+hs.map(function(h){return '<li><div class="small muted">'+esc((h.dt||"").replace("T"," "))+' ／ '+esc(h.type)+'</div><div>'+esc(h.content)+'</div>'+(h.next?'<div class="small">次回：'+esc(h.next)+'</div>':"")+' <button class="btn sm" data-edit-hist="'+h.id+'">編集</button> <button class="btn sm danger" data-del-hist="'+h.id+'">削除</button></li>';}).join("")+"</ul>"):'<p class="muted small">履歴はまだありません。</p>')
     +'<h3 style="font-size:14px;margin:18px 0 6px">タスク</h3>'+(ts.length?ts.map(function(t){return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><label style="display:inline-flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" data-task-check="'+t.id+'"'+(t.status==="完了"?" checked":"")+'><span class="'+(t.status==="完了"?"done-t":"bold")+'">'+esc(t.title)+'</span></label>　<span class="'+(isOverdue(t)?"overdue":"muted small")+'">期限 '+esc(t.due||"—")+'</span>　'+statusBadge(t.status)+'</div>';}).join(""):'<p class="muted small">タスクはまだありません。</p>')
     +'</div></div>';
@@ -906,7 +1013,7 @@ function renderTasks(){
 /* ============ render: settings / counts ============ */
 function renderSettings(){
   document.getElementById("dataInfo").textContent="最終保存：このブラウザの localStorage（キー "+KEY+"）";
-  document.getElementById("countInfo").innerHTML=["顧客："+state.customers.length+" 件","仕入先："+state.suppliers.length+" 件","案件："+state.cases.length+" 件","製品明細："+state.lines.length+" 行","タスク："+state.tasks.length+" 件","対応履歴："+state.histories.length+" 件","用途・採用情報："+state.usages.length+" 件","丸投げ原文："+state.inbox.length+" 件","取り込みメモ："+state.notes.length+" 件"].map(function(s){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">'+s+'</div>';}).join("");
+  document.getElementById("countInfo").innerHTML=["顧客："+state.customers.length+" 件","取引先："+state.suppliers.length+" 件","案件："+state.cases.length+" 件","製品明細："+state.lines.length+" 行","タスク："+state.tasks.length+" 件","対応履歴："+state.histories.length+" 件","用途・採用情報："+state.usages.length+" 件","来期予算："+(state.budgets||[]).length+" 件","丸投げ原文："+state.inbox.length+" 件","取り込みメモ："+state.notes.length+" 件"].map(function(s){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">'+s+'</div>';}).join("");
   document.getElementById("cntCustomers").textContent=state.customers.length;
   document.getElementById("cntSuppliers").textContent=state.suppliers.length;
   document.getElementById("cntCases").textContent=state.cases.filter(function(k){return !isCaseClosed(k);}).length;
@@ -919,8 +1026,23 @@ function renderSettings(){
   var csel=document.getElementById("handoverCustomer");var ccur=csel.value;
   csel.innerHTML=state.customers.map(function(c){return '<option value="'+c.id+'">'+esc(c.company)+'</option>';}).join("");
   if(ccur&&cust(ccur))csel.value=ccur;
+  /* 期の設定 */
+  var fySel=document.getElementById("fyStartMonthSel");
+  if(fySel){
+    var curSm=fyStartMonth();
+    fySel.innerHTML="";for(var m=1;m<=12;m++){var op=document.createElement("option");op.value=m;op.textContent=m+"月開始";if(m===curSm)op.selected=true;fySel.appendChild(op);}
+    var cf=curFy();
+    document.getElementById("fyInfo").textContent="現在：前期＝"+fyLabel(cf-1)+"（"+fyRangeText(cf-1)+"）／今期＝"+fyLabel(cf)+"（"+fyRangeText(cf)+"）／来期＝"+fyLabel(cf+1);
+    document.getElementById("budgetTitle").textContent="来期予算（製品別）― "+fyLabel(cf+1);
+  }
+  /* 来期予算リスト */
+  var bl=document.getElementById("budgetList");
+  if(bl){
+    var bs=state.budgets||[];
+    bl.innerHTML=bs.length?('<div class="tbl-scroll"><table><thead><tr><th>品名</th><th>メーカー</th><th>顧客</th><th class="num">売上予算</th><th class="num">差益予算</th><th class="num">差益率</th><th></th></tr></thead><tbody>'+bs.map(function(b){return '<tr><td class="bold">'+esc(b.product)+'</td><td>'+esc(b.makerId?supName(b.makerId):"—")+'</td><td>'+esc(b.customerId?custName(b.customerId):"（全体）")+'</td><td class="num">'+yen(b.sales)+'</td><td class="num">'+yen(b.profit)+'</td><td class="num">'+marginText(b.sales,b.profit)+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit-budget="'+b.id+'">編集</button> <button class="btn sm danger" data-del-budget="'+b.id+'">削除</button></td></tr>';}).join("")+"</tbody></table></div>"):'<p class="muted small">まだ予算が登録されていません。「＋ 予算を追加」から登録してください。</p>';
+  }
 }
-function renderAll(){renderDashboard();renderAgg();renderCustomers();renderSuppliers();renderCases();renderTasks();renderSettings();renderImportBits();renderInboxSaved();}
+function renderAll(){renderDashboard();renderCustomers();renderSuppliers();renderCases();renderTasks();renderSettings();renderImportBits();renderInboxSaved();}
 /* ============ forms ============ */
 function modalForm(title,fieldsHtml,wide){
   openModal('<div class="mh"><h2>'+esc(title)+'</h2><button class="xbtn" onclick="closeModal()">×</button></div><form id="mForm"><div class="mb"><div class="fgrid">'+fieldsHtml+'</div></div><div class="mf"><button type="button" class="btn" onclick="closeModal()">キャンセル</button><button type="submit" class="btn primary">保存する</button></div></form>',wide);
@@ -935,12 +1057,12 @@ function customerForm(c){
     save();closeModal();renderAll();toast("顧客を保存しました");};
 }
 function supplierForm(s){
-  s=s||{company:"",person:"",phone:"",email:"",address:"",categories:"",terms:"",notes:"",status:"取引中"};
-  var f=modalForm(s.id?"仕入先を編集":"仕入先を追加",
-    field("会社名","company",s.company,{req:1,full:1})+field("担当者","person",s.person)+field("電話","phone",s.phone)+field("メール","email",s.email)+field("ステータス","status",s.status,{type:"select",options:["取引中","新規","休眠","取引停止"]})+field("住所","address",s.address,{full:1})+field("取扱品目","categories",s.categories,{type:"textarea",full:1,ph:"例：溶剤全般、IPA、トルエン"})+field("取引条件","terms",s.terms,{type:"textarea",full:1})+field("注意点","notes",s.notes,{type:"textarea",full:1}));
+  s=s||{company:"",kind:"商社",person:"",phone:"",email:"",address:"",categories:"",terms:"",notes:"",status:"取引中"};
+  var f=modalForm(s.id?"取引先を編集":"取引先を追加",
+    field("会社名","company",s.company,{req:1,full:1})+field("種別","kind",s.kind||"代理店・その他",{type:"select",options:PARTNER_KINDS})+field("担当者","person",s.person)+field("電話","phone",s.phone)+field("メール","email",s.email)+field("ステータス","status",s.status,{type:"select",options:["取引中","新規","休眠","取引停止"]})+field("住所","address",s.address,{full:1})+field("取扱品目","categories",s.categories,{type:"textarea",full:1,ph:"例：溶剤全般、IPA、トルエン"})+field("取引条件","terms",s.terms,{type:"textarea",full:1})+field("注意点","notes",s.notes,{type:"textarea",full:1}));
   f.onsubmit=function(e){e.preventDefault();var d=formData(f);if(!d.company){toast("会社名は必須です");return;}
     if(s.id){Object.assign(sup(s.id),d);}else{state.suppliers.push(Object.assign({id:uid()},d));}
-    save();closeModal();renderAll();toast("仕入先を保存しました");};
+    save();closeModal();renderAll();toast("取引先を保存しました");};
 }
 function caseForm(k,presetCustomer){
   k=k||{title:"",customerId:presetCustomer||"",kind:"その他",status:"未着手",orderDate:todayStr(),desiredDate:"",assignee:"自分",nextAction:"",memo:"",resolution:emptyResolution()};
@@ -968,11 +1090,12 @@ function caseForm(k,presetCustomer){
     save();closeModal();renderAll();toast("案件を保存しました");};
 }
 function lineForm(l,caseId){
-  var isNew=!l; l=l||{caseId:caseId||"",product:"",grade:"",pkg:"",supplierId:"",qty:"",unit:"缶",cost:"",price:"",delivery:"",status:"見積中",type:"国内",trade:{dest:"",origin:"",incoterms:"FOB",docs:"",gaihi:"未判定",etd:"",eta:""}};
+  var isNew=!l; l=l||{caseId:caseId||"",product:"",grade:"",pkg:"",makerId:"",supplierId:"",qty:"",unit:"缶",cost:"",price:"",delivery:"",status:"見積中",type:"国内",trade:{dest:"",origin:"",incoterms:"FOB",docs:"",gaihi:"未判定",etd:"",eta:""}};
   var tr=l.trade||{dest:"",origin:"",incoterms:"FOB",docs:"",gaihi:"未判定",etd:"",eta:""};
   var html=field("品名（化学品名）","product",l.product,{req:1,full:1,ph:"例：イソプロピルアルコール（IPA）"})
     +field("グレード","grade",l.grade)+field("荷姿","pkg",l.pkg,{ph:"例：18L缶／200kgドラム／25kg袋"})
-    +field("仕入先","supplierId",l.supplierId,{type:"supSelect"})
+    +field("メーカー（作っている会社）","makerId",l.makerId||"",{type:"makerSelect"})
+    +field("仕入先（実際に買う先）","supplierId",l.supplierId,{type:"buySelect"})
     +field("区分","type",l.type,{type:"select",options:["国内","輸出","輸入"]})
     +field("数量","qty",l.qty,{type:"number"})+field("単位","unit",l.unit,{type:"select",options:["缶","本","袋","kg","L","個","式"]})
     +field("仕入単価（円）","cost",l.cost,{type:"number"})+field("売単価（円）","price",l.price,{type:"number"})
@@ -992,7 +1115,7 @@ function lineForm(l,caseId){
   f.onsubmit=function(e){e.preventDefault();var d=formData(f);if(!d.product){toast("品名は必須です");return;}
     var trade=null;
     if(d.type==="輸出"||d.type==="輸入"){trade={dest:d.t_dest,origin:d.t_origin,incoterms:d.t_incoterms,docs:d.t_docs,gaihi:d.t_gaihi,etd:d.t_etd,eta:d.t_eta};}
-    var rec={product:d.product,grade:d.grade,pkg:d.pkg,supplierId:d.supplierId,type:d.type,qty:Number(d.qty)||0,unit:d.unit,cost:Number(d.cost)||0,price:Number(d.price)||0,delivery:d.delivery,status:d.status,trade:trade};
+    var rec={product:d.product,grade:d.grade,pkg:d.pkg,makerId:d.makerId||"",supplierId:d.supplierId,type:d.type,qty:Number(d.qty)||0,unit:d.unit,cost:Number(d.cost)||0,price:Number(d.price)||0,delivery:d.delivery,status:d.status,trade:trade};
     if(isNew){state.lines.push(Object.assign({id:uid(),caseId:l.caseId},rec));}
     else{Object.assign(state.lines.find(function(x){return x.id===l.id;}),rec);}
     touchCase(l.caseId);save();closeModal();renderAll();toast("製品明細を保存しました");};
@@ -1016,6 +1139,23 @@ function histForm(h,presetCase){
     if(h.id){Object.assign(state.histories.find(function(x){return x.id===h.id;}),d);}else{state.histories.push(Object.assign({id:uid()},d));}
     touchCase(d.caseId);save();closeModal();renderAll();toast("対応履歴を保存しました");};
 }
+function budgetForm(b){
+  var isNew=!b;
+  b=b||{product:"",makerId:"",customerId:"",sales:"",profit:""};
+  var f=modalForm(isNew?"来期予算を追加":"来期予算を編集",
+    field("品名","product",b.product,{req:1,full:1,ph:"例：PP樹脂（製品明細の品名と一致させてください）"})
+    +field("メーカー","makerId",b.makerId||"",{type:"makerSelect"})
+    +field("顧客（空欄＝全体予算）","customerId",b.customerId||"",{type:"custSelect"})
+    +field("売上予算（円）","sales",b.sales,{type:"number"})
+    +field("差益予算（円）","profit",b.profit,{type:"number"}));
+  attachSuggest(f,"product");
+  f.onsubmit=function(e){e.preventDefault();var d=formData(f);
+    if(!d.product){toast("品名は必須です");return;}
+    var rec={product:d.product,makerId:d.makerId||"",customerId:d.customerId||"",sales:Number(d.sales)||0,profit:Number(d.profit)||0};
+    if(isNew){state.budgets.push(Object.assign({id:uid()},rec));}
+    else{Object.assign(state.budgets.find(function(x){return x.id===b.id;}),rec);}
+    save();closeModal();renderAll();toast("来期予算を保存しました");};
+}
 function usageForm(u,presetCustomer){
   var isNew=!u;
   u=u||{customerId:presetCustomer||"",product:"",use:"",supplierId:"",note:""};
@@ -1023,7 +1163,8 @@ function usageForm(u,presetCustomer){
     field("顧客","customerId",u.customerId,{type:"custSelect",req:1})
     +field("品名","product",u.product,{req:1,ph:"例：PP樹脂"})
     +field("用途","use",u.use,{req:1,full:1,ph:"例：射出成形の自動車部品（内装部材）"})
-    +field("仕入先（分かれば）","supplierId",u.supplierId,{type:"supSelect"})
+    +field("メーカー（作っている会社）","makerId",u.makerId||"",{type:"makerSelect"})
+    +field("仕入先（分かれば）","supplierId",u.supplierId,{type:"buySelect"})
     +field("備考","note",u.note,{type:"textarea",full:1}));
   attachSuggest(f,"product");
   f.onsubmit=function(e){e.preventDefault();var d=formData(f);
@@ -1047,7 +1188,7 @@ document.addEventListener("click",function(e){
   if(v=id("data-edit-cust")){customerForm(cust(v));return;}
   if(v=id("data-del-cust")){var c=cust(v);confirmDlg("顧客を削除しますか","<strong>"+esc(c.company)+"</strong> を削除します。紐付く案件・タスク・履歴・用途情報は残りますが、顧客名が「（顧客未設定）」表示になります。",function(){state.customers=state.customers.filter(function(x){return x.id!==v;});if(selCustomer===v)selCustomer=null;save();renderAll();toast("削除しました");});return;}
   if(v=id("data-edit-sup")){supplierForm(sup(v));return;}
-  if(v=id("data-del-sup")){var s=sup(v);confirmDlg("仕入先を削除しますか","<strong>"+esc(s.company)+"</strong> を削除します。製品明細は残りますが、仕入先名が「（仕入先未設定）」表示になります。",function(){state.suppliers=state.suppliers.filter(function(x){return x.id!==v;});if(selSupplier===v)selSupplier=null;save();renderAll();toast("削除しました");});return;}
+  if(v=id("data-del-sup")){var s=sup(v);confirmDlg("取引先を削除しますか","<strong>"+esc(s.company)+"</strong> を削除します。製品明細・用途情報は残りますが、この会社の名前が「（仕入先未設定）」表示になります。",function(){state.suppliers=state.suppliers.filter(function(x){return x.id!==v;});if(selSupplier===v)selSupplier=null;save();renderAll();toast("削除しました");});return;}
   if(v=id("data-edit-case")){caseForm(kase(v));return;}
   if(v=id("data-del-case")){var k=kase(v);var nl=caseLines(v).length,nt=state.tasks.filter(function(t){return t.caseId===v;}).length,nh=state.histories.filter(function(h){return h.caseId===v;}).length;
     confirmDlg("案件を削除しますか","<strong>"+esc(k.title)+"</strong> を削除します。<br>配下の製品明細 "+nl+" 行、タスク "+nt+" 件、対応履歴 "+nh+" 件も<strong>一緒に削除</strong>されます。この操作は元に戻せません（JSONバックアップからの復元は可能です）。",function(){state.cases=state.cases.filter(function(x){return x.id!==v;});state.lines=state.lines.filter(function(l){return l.caseId!==v;});state.tasks=state.tasks.filter(function(t){return t.caseId!==v;});state.histories=state.histories.filter(function(h){return h.caseId!==v;});if(selCase===v)selCase=null;save();renderAll();toast("案件と配下データを削除しました");});return;}
@@ -1062,6 +1203,8 @@ document.addEventListener("click",function(e){
   if(v=id("data-edit-hist")){histForm(state.histories.find(function(h){return h.id===v;}));return;}
   if(v=id("data-del-hist")){confirmDlg("対応履歴を削除しますか","この履歴を削除します。",function(){state.histories=state.histories.filter(function(h){return h.id!==v;});save();renderAll();toast("削除しました");});return;}
   if(v=id("data-add-usage")){usageForm(null,v);return;}
+  if(v=id("data-edit-budget")){budgetForm((state.budgets||[]).find(function(b){return b.id===v;}));return;}
+  if(v=id("data-del-budget")){confirmDlg("来期予算を削除しますか","この予算行を削除します。",function(){state.budgets=state.budgets.filter(function(b){return b.id!==v;});save();renderAll();toast("削除しました");});return;}
   if(v=id("data-edit-usage")){usageForm(state.usages.find(function(u){return u.id===v;}));return;}
   if(v=id("data-del-usage")){confirmDlg("用途・採用情報を削除しますか","この用途情報を削除します。",function(){state.usages=state.usages.filter(function(u){return u.id!==v;});save();renderAll();toast("削除しました");});return;}
   if(v=id("data-handover-case")){document.getElementById("handoverCase").value=v;go("handover");showHoTab("case");genHandover();return;}
@@ -1078,6 +1221,12 @@ document.getElementById("addSupplier").onclick=function(){supplierForm(null);};
 document.getElementById("addCase").onclick=function(){caseForm(null);};
 document.getElementById("addTask").onclick=function(){taskForm(null);};
 document.getElementById("boardAddCase").onclick=function(){caseForm(null);};
+document.getElementById("addBudget").onclick=function(){budgetForm(null);};
+document.getElementById("fyStartMonthSel").addEventListener("change",function(e){
+  if(!state.settings)state.settings={};
+  state.settings.fyStartMonth=Number(e.target.value)||4;
+  save();renderAll();toast("期の開始月を "+state.settings.fyStartMonth+" 月に設定しました");
+});
 ["custSearch","custStatusFilter"].forEach(function(i){document.getElementById(i).addEventListener("input",renderCustomers);});
 ["supSearch","supStatusFilter"].forEach(function(i){document.getElementById(i).addEventListener("input",renderSuppliers);});
 ["caseSearch","caseKindFilter","caseStatusFilter"].forEach(function(i){document.getElementById(i).addEventListener("input",renderCases);});
@@ -1095,9 +1244,9 @@ function doGlobalSearch(){
   var ns=(state.notes||[]).filter(function(n){return (n.title+" "+n.content).toLowerCase().includes(q);});
   var html="";
   html+='<h3 style="font-size:14px;margin:10px 0 6px">顧客（'+cs.length+'）</h3>'+(cs.length?cs.map(function(c){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold clickable" data-cust-link="'+c.id+'" style="color:var(--accent)">'+esc(c.company)+'</span> <span class="muted small">'+esc(c.person||"")+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
-  html+='<h3 style="font-size:14px;margin:16px 0 6px">仕入先・メーカー（'+ss.length+'）</h3>'+(ss.length?ss.map(function(s){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold clickable" data-sup-link="'+s.id+'" style="color:var(--accent)">'+esc(s.company)+'</span> <span class="muted small">'+esc(s.categories||"")+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
+  html+='<h3 style="font-size:14px;margin:16px 0 6px">取引先（メーカー・仕入先）（'+ss.length+'）</h3>'+(ss.length?ss.map(function(s){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold clickable" data-sup-link="'+s.id+'" style="color:var(--accent)">'+esc(s.company)+'</span> '+partnerKindBadge(s.kind)+' <span class="muted small">'+esc(s.categories||"")+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
   html+='<h3 style="font-size:14px;margin:16px 0 6px">案件（'+ks.length+'）</h3>'+(ks.length?ks.map(function(k){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)">'+kindBadge(k.kind)+' <span class="bold clickable" data-case-link="'+k.id+'" style="color:var(--accent)">'+esc(k.title)+'</span> <span class="muted small">'+esc(custName(k.customerId))+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
-  html+='<h3 style="font-size:14px;margin:16px 0 6px">製品明細・品名（'+ls.length+'）</h3>'+(ls.length?ls.map(function(l){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold clickable" data-case-link="'+l.caseId+'" style="color:var(--accent)">'+esc(l.product)+'</span> <span class="muted small">'+esc(caseTitle(l.caseId))+' ／ '+esc(supName(l.supplierId))+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
+  html+='<h3 style="font-size:14px;margin:16px 0 6px">製品明細・品名（'+ls.length+'）</h3>'+(ls.length?ls.map(function(l){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold clickable" data-case-link="'+l.caseId+'" style="color:var(--accent)">'+esc(l.product)+'</span> <span class="muted small">'+esc(caseTitle(l.caseId))+' ／ メーカー：'+esc(lineMakerLabel(l))+' ／ 仕入先：'+esc(lineSupplierLabel(l))+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
   html+='<h3 style="font-size:14px;margin:16px 0 6px">用途・採用情報（'+us.length+'）</h3>'+(us.length?us.map(function(u){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold clickable" data-cust-link="'+u.customerId+'" style="color:var(--accent)">'+esc(u.product)+' → '+esc(u.use)+'</span> <span class="muted small">'+esc(custName(u.customerId))+'</span></div>';}).join(""):'<p class="muted small">なし</p>');
   html+='<h3 style="font-size:14px;margin:16px 0 6px">取り込みメモ（'+ns.length+'）</h3>'+(ns.length?ns.map(function(n){return '<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="bold">'+esc(n.title)+'</span> <span class="muted small">'+esc(n.at||"")+'</span><div class="small" style="white-space:pre-wrap">'+esc(n.content.slice(0,220))+'</div></div>';}).join(""):'<p class="muted small">なし</p>');
   document.getElementById("searchTitle").textContent="検索結果：「"+q+"」";
@@ -1131,7 +1280,7 @@ function autoDraft(d){
     out.push("経緯："+(first.dt||"").slice(0,10)+"の「"+first.type+"」から対応を開始し、直近では"+(last.dt||"").slice(0,10)+"に「"+last.type+"」の対応を行っています（対応履歴 全"+d.hs.length+"件）。");}
   var r=k.resolution||emptyResolution();
   if(r.result||r.resolvedDate)out.push("解決記録：原因は「"+(r.cause||"—")+"」、対応として「"+(r.action||"—")+"」を行い、結果は「"+(r.result||"—")+"」です（解決日 "+(r.resolvedDate||"—")+"）。");
-  out.push("金額サマリ：製品明細 "+d.ls.length+"行、売上合計 "+yen(caseSales(k.id))+"、粗利合計 "+yen(caseProfit(k.id))+"。");
+  out.push("製品明細は "+d.ls.length+" 行登録されています。");
   if(d.ts.length)out.push("未完了事項："+d.ts.map(function(t){return t.title+"（期限 "+(t.due||"未定")+"）";}).join("、")+" の "+d.ts.length+"件が残っています。");
   else out.push("未完了のタスクはありません。");
   if(k.nextAction)out.push("次にやること："+k.nextAction+"。");
@@ -1140,7 +1289,7 @@ function autoDraft(d){
 function handoverData(caseId){
   var k=kase(caseId);if(!k)return null;
   var c=cust(k.customerId);var ls=caseLines(caseId);
-  var supIds={};ls.forEach(function(l){if(l.supplierId)supIds[l.supplierId]=true;});
+  var supIds={};ls.forEach(function(l){if(l.makerId)supIds[l.makerId]=true;if(l.supplierId&&l.supplierId!==DIRECT)supIds[l.supplierId]=true;});
   var sups=Object.keys(supIds).map(sup).filter(Boolean);
   var ts=state.tasks.filter(function(t){return t.caseId===caseId&&t.status!=="完了";});
   var hs=state.histories.filter(function(h){return h.caseId===caseId;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;});
@@ -1152,7 +1301,7 @@ function handoverData(caseId){
 }
 function usageTableHtml(us,emptyMsg){
   if(!us.length)return '<p>'+esc(emptyMsg||"登録はありません。")+'</p>';
-  return '<table><thead><tr><th>品名</th><th>用途</th><th>仕入先</th><th>備考</th></tr></thead><tbody>'+us.map(function(u){return '<tr><td>'+esc(u.product)+'</td><td>'+esc(u.use)+'</td><td>'+esc(u.supplierId?supName(u.supplierId):"—")+'</td><td>'+esc(u.note||"")+'</td></tr>';}).join("")+"</tbody></table>";
+  return '<table><thead><tr><th>品名</th><th>用途</th><th>メーカー</th><th>仕入先</th><th>備考</th></tr></thead><tbody>'+us.map(function(u){return '<tr><td>'+esc(u.product)+'</td><td>'+esc(u.use)+'</td><td>'+esc(usageMakerLabel(u))+'</td><td>'+esc(usageSupplierLabel(u))+'</td><td>'+esc(u.note||"")+'</td></tr>';}).join("")+"</tbody></table>";
 }
 function resolutionTableHtml(k){
   var r=k.resolution||emptyResolution();
@@ -1160,18 +1309,24 @@ function resolutionTableHtml(k){
   return '<table><tr><th style="width:110px">原因</th><td>'+esc(r.cause||"—")+'</td></tr><tr><th>取った対応</th><td>'+esc(r.action||"—")+'</td></tr><tr><th>結果</th><td>'+esc(r.result||"—")+'</td></tr><tr><th>解決日</th><td>'+esc(r.resolvedDate||"—")+'</td></tr></table>';
 }
 /* ============ handover: per case ============ */
-function handoverHtml(caseId){
+function hoCaseFinOn(){var el=document.getElementById("hoCaseFin");return !el||el.checked;}
+function hoCustFinOn(){var el=document.getElementById("hoCustFin");return !el||el.checked;}
+function handoverHtml(caseId,includeFin){
   var d=handoverData(caseId);if(!d)return "";
   var k=d.k,c=d.c;var n=1;
   var h='<div class="doc" id="handoverDoc"><h1>引き継ぎ資料（案件別）：'+esc(k.title)+'</h1><div class="meta">作成日：'+todayStr()+' ／ 種別：'+esc(k.kind)+' ／ 状態：'+esc(k.status)+' ／ 担当：'+esc(k.assignee||"")+'</div>';
-  h+='<h2>'+(n++)+'. 概要</h2><table><tr><th style="width:130px">顧客</th><td>'+esc(custName(k.customerId))+'</td></tr><tr><th>開始日／期限</th><td>'+esc(k.orderDate||"—")+' ／ '+esc(k.desiredDate||"—")+'</td></tr><tr><th>次にやること</th><td>'+esc(k.nextAction||"—")+'</td></tr><tr><th>備考</th><td>'+esc(k.memo||"—")+'</td></tr><tr><th>売上合計／粗利合計</th><td><strong>'+yen(caseSales(k.id))+' ／ '+yen(caseProfit(k.id))+'</strong></td></tr></table>';
+  h+='<h2>'+(n++)+'. 概要</h2><table><tr><th style="width:130px">顧客</th><td>'+esc(custName(k.customerId))+'</td></tr><tr><th>開始日／期限</th><td>'+esc(k.orderDate||"—")+' ／ '+esc(k.desiredDate||"—")+'</td></tr><tr><th>次にやること</th><td>'+esc(k.nextAction||"—")+'</td></tr><tr><th>備考</th><td>'+esc(k.memo||"—")+'</td></tr></table>';
   h+='<h2>自動ドラフト要約（蓄積データから自動生成）</h2><p>'+esc(d.draft)+'</p>';
   if(c){h+='<h2>'+(n++)+'. 顧客情報</h2><table><tr><th style="width:130px">会社名</th><td>'+esc(c.company)+'</td></tr><tr><th>部署／担当者</th><td>'+esc(c.dept||"")+'　'+esc(c.person||"")+'</td></tr><tr><th>電話／メール</th><td>'+esc(c.phone||"")+'　'+esc(c.email||"")+'</td></tr><tr><th>住所</th><td>'+esc(c.address||"")+'</td></tr><tr><th>取引条件</th><td>'+esc(c.terms||"")+'</td></tr><tr><th>注意点</th><td>'+esc(c.notes||"")+'</td></tr></table>';}
   h+='<h2>'+(n++)+'. 用途・採用情報（この顧客）</h2>'+usageTableHtml(d.usages);
   h+='<h2>'+(n++)+'. 経緯タイムライン（対応履歴）</h2>'+(d.hs.length?('<table><thead><tr><th>日時</th><th>種別</th><th>内容</th><th>次回アクション</th></tr></thead><tbody>'+d.hs.map(function(x){return '<tr><td>'+esc((x.dt||"").replace("T"," "))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.content)+'</td><td>'+esc(x.next||"")+'</td></tr>';}).join("")+"</tbody></table>"):'<p>履歴はありません。</p>');
   h+='<h2>'+(n++)+'. 解決記録</h2>'+resolutionTableHtml(k);
-  h+='<h2>'+(n++)+'. 製品明細</h2>'+(d.ls.length?('<table><thead><tr><th>品名</th><th>仕入先</th><th>数量</th><th>売単価</th><th>売上</th><th>粗利</th><th>納期</th><th>状態</th></tr></thead><tbody>'+d.ls.map(function(l){return '<tr><td>'+esc(l.product)+(l.grade?'<br><span style="color:#5c6b7a">'+esc(l.grade)+'／'+esc(l.pkg||"")+'</span>':"")+'</td><td>'+esc(supName(l.supplierId))+'</td><td>'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td>'+yen(l.price)+'</td><td>'+yen(lineSales(l))+'</td><td>'+yen(lineProfit(l))+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+esc(l.status)+'</td></tr>';}).join("")+'<tr><td colspan="4"><strong>合計</strong></td><td><strong>'+yen(caseSales(k.id))+'</strong></td><td><strong>'+yen(caseProfit(k.id))+'</strong></td><td colspan="2"></td></tr></tbody></table>'):'<p>明細はありません。</p>');
-  h+='<h2>'+(n++)+'. 仕入先情報</h2>'+(d.sups.length?('<table><thead><tr><th>仕入先</th><th>担当者</th><th>連絡先</th><th>取引条件</th><th>注意点</th></tr></thead><tbody>'+d.sups.map(function(s){return '<tr><td>'+esc(s.company)+'</td><td>'+esc(s.person||"")+'</td><td>'+esc(s.phone||"")+'<br>'+esc(s.email||"")+'</td><td>'+esc(s.terms||"")+'</td><td>'+esc(s.notes||"")+'</td></tr>';}).join("")+"</tbody></table>"):'<p>仕入先の登録はありません。</p>');
+  h+='<h2>'+(n++)+'. 製品明細</h2>'+(d.ls.length?('<table><thead><tr><th>品名</th><th>メーカー</th><th>仕入先</th><th>数量</th><th>売単価</th><th>納期</th><th>状態</th></tr></thead><tbody>'+d.ls.map(function(l){return '<tr><td>'+esc(l.product)+(l.grade?'<br><span style="color:#5c6b7a">'+esc(l.grade)+'／'+esc(l.pkg||"")+'</span>':"")+'</td><td>'+esc(lineMakerLabel(l))+'</td><td>'+esc(lineSupplierLabel(l))+'</td><td>'+esc(l.qty)+' '+esc(l.unit||"")+'</td><td>'+yen(l.price)+'</td><td>'+esc(l.delivery||"—")+'</td><td>'+esc(l.status)+'</td></tr>';}).join("")+"</tbody></table>"):'<p>明細はありません。</p>');
+  if(includeFin){
+    var fin=caseFinSummary(k.id);
+    h+='<h2>'+(n++)+'. 金額サマリ（この案件の明細小計）</h2>'+(fin.rows.length?('<table><thead><tr><th>品名</th><th>メーカー</th><th>仕入先</th><th>数量</th><th>売上</th><th>差益</th><th>差益率</th></tr></thead><tbody>'+fin.rows.map(function(r){return '<tr><td>'+esc(r.l.product)+'</td><td>'+esc(lineMakerLabel(r.l))+'</td><td>'+esc(lineSupplierLabel(r.l))+'</td><td>'+esc(r.l.qty)+' '+esc(r.l.unit||"")+'</td><td>'+yen(r.sales)+'</td><td>'+yen(r.profit)+'</td><td>'+marginText(r.sales,r.profit)+'</td></tr>';}).join("")+'<tr><td colspan="4"><strong>小計</strong></td><td><strong>'+yen(fin.totalSales)+'</strong></td><td><strong>'+yen(fin.totalProfit)+'</strong></td><td><strong>'+marginText(fin.totalSales,fin.totalProfit)+'</strong></td></tr></tbody></table>'):'<p>明細はありません。</p>');
+  }
+  h+='<h2>'+(n++)+'. メーカー・仕入先情報</h2>'+(d.sups.length?('<table><thead><tr><th>会社名</th><th>種別</th><th>担当者</th><th>連絡先</th><th>取引条件</th><th>注意点</th></tr></thead><tbody>'+d.sups.map(function(s){return '<tr><td>'+esc(s.company)+'</td><td>'+esc(s.kind||"代理店・その他")+'</td><td>'+esc(s.person||"")+'</td><td>'+esc(s.phone||"")+'<br>'+esc(s.email||"")+'</td><td>'+esc(s.terms||"")+'</td><td>'+esc(s.notes||"")+'</td></tr>';}).join("")+"</tbody></table>"):'<p>メーカー・仕入先の登録はありません。</p>');
   if(d.tradeLines.length){
     h+='<h2>'+(n++)+'. 輸出入情報</h2><table><thead><tr><th>品名</th><th>区分</th><th>仕向地</th><th>原産国</th><th>Incoterms</th><th>貿易書類</th><th>該非判定</th><th>ETD</th><th>ETA</th></tr></thead><tbody>'+d.tradeLines.map(function(l){var t=l.trade;return '<tr><td>'+esc(l.product)+'</td><td>'+esc(l.type)+'</td><td>'+esc(t.dest||"—")+'</td><td>'+esc(t.origin||"—")+'</td><td>'+esc(t.incoterms||"")+'</td><td>'+esc(t.docs||"—")+'</td><td>'+esc(t.gaihi||"—")+'</td><td>'+esc(t.etd||"—")+'</td><td>'+esc(t.eta||"—")+'</td></tr>';}).join("")+"</tbody></table>";
   }
@@ -1180,25 +1335,26 @@ function handoverHtml(caseId){
   h+='<h2>'+(n++)+'. 申し送り・注意点</h2>'+(k.copilotNote?'<p style="white-space:pre-wrap"><strong>申し送り（整形済み）：</strong><br>'+esc(k.copilotNote)+'</p>':"")+'<p>'+esc(k.memo||"（備考なし）")+'</p>'+(c&&c.notes?'<p>顧客の注意点：'+esc(c.notes)+'</p>':"")+(d.tradeLines.length?'<p>輸出入：書類の準備状態と該非判定は「輸出入情報」の章を確認し、ETD／ETAの変更があれば顧客へ即連絡すること。</p>':"")+'</div>';
   return h;
 }
-function handoverText(caseId){
+function handoverText(caseId,includeFin){
   var d=handoverData(caseId);if(!d)return "";
   var k=d.k,c=d.c;var lines=[];
   lines.push("以下の案件データを、引き継ぎ資料として読みやすく整形してください。条件：①項目名・会社名・数値・日付は一切変更しない ②章立ては変えない ③不足情報は推測で補わず「（未入力）」と書く ④申し送りは丁寧で簡潔な文にする");
   lines.push("");
   lines.push("【引き継ぎ資料（案件別）】"+k.title);
   lines.push("作成日："+todayStr()+"／種別："+k.kind+"／状態："+k.status+"／担当："+(k.assignee||""));
-  lines.push("");lines.push("■概要");lines.push("顧客："+custName(k.customerId));lines.push("開始日："+(k.orderDate||"—")+"／期限："+(k.desiredDate||"—"));lines.push("次にやること："+(k.nextAction||"—"));lines.push("備考："+(k.memo||"—"));lines.push("売上合計："+yen(caseSales(k.id))+"／粗利合計："+yen(caseProfit(k.id)));
+  lines.push("");lines.push("■概要");lines.push("顧客："+custName(k.customerId));lines.push("開始日："+(k.orderDate||"—")+"／期限："+(k.desiredDate||"—"));lines.push("次にやること："+(k.nextAction||"—"));lines.push("備考："+(k.memo||"—"));
   if(c){lines.push("");lines.push("■顧客情報");lines.push(c.company+"／"+(c.dept||"")+" "+(c.person||"")+"／"+(c.phone||"")+"／"+(c.email||""));lines.push("取引条件："+(c.terms||""));lines.push("注意点："+(c.notes||""));}
   lines.push("");lines.push("■用途・採用情報");
-  if(d.usages.length)d.usages.forEach(function(u){lines.push("・"+u.product+" → "+u.use+"（仕入先："+(u.supplierId?supName(u.supplierId):"—")+"）"+(u.note?" "+u.note:""));});else lines.push("なし");
+  if(d.usages.length)d.usages.forEach(function(u){lines.push("・"+u.product+" → "+u.use+"（メーカー："+usageMakerLabel(u)+"／仕入先："+usageSupplierLabel(u)+"）"+(u.note?" "+u.note:""));});else lines.push("なし");
   lines.push("");lines.push("■経緯タイムライン");
   d.hs.forEach(function(x){lines.push("・"+(x.dt||"").replace("T"," ")+"［"+x.type+"］"+x.content+(x.next?"（次回："+x.next+"）":""));});
   var r=k.resolution||emptyResolution();
   lines.push("");lines.push("■解決記録");lines.push("原因："+(r.cause||"—"));lines.push("取った対応："+(r.action||"—"));lines.push("結果："+(r.result||"—"));lines.push("解決日："+(r.resolvedDate||"—"));
   lines.push("");lines.push("■製品明細");
-  d.ls.forEach(function(l){lines.push("・"+l.product+"（"+(l.grade||"")+"／"+(l.pkg||"")+"） 仕入先："+supName(l.supplierId)+" 数量："+l.qty+" "+(l.unit||"")+" 売単価："+yen(l.price)+" 売上："+yen(lineSales(l))+" 納期："+(l.delivery||"—")+" 状態："+l.status+" 区分："+l.type);});
-  lines.push("");lines.push("■仕入先情報");
-  d.sups.forEach(function(s){lines.push("・"+s.company+"／担当："+(s.person||"")+"／"+(s.phone||"")+"／"+(s.email||"")+"／条件："+(s.terms||"")+"／注意："+(s.notes||""));});
+  d.ls.forEach(function(l){lines.push("・"+l.product+"（"+(l.grade||"")+"／"+(l.pkg||"")+"） メーカー："+lineMakerLabel(l)+" 仕入先："+lineSupplierLabel(l)+" 数量："+l.qty+" "+(l.unit||"")+" 売単価："+yen(l.price)+" 納期："+(l.delivery||"—")+" 状態："+l.status+" 区分："+l.type);});
+  if(includeFin){var fin=caseFinSummary(k.id);lines.push("");lines.push("■金額サマリ（明細小計）");fin.rows.forEach(function(r){lines.push("・"+r.l.product+" 売上："+yen(r.sales)+" 差益："+yen(r.profit)+" 差益率："+marginText(r.sales,r.profit));});lines.push("小計：売上 "+yen(fin.totalSales)+"／差益 "+yen(fin.totalProfit)+"／差益率 "+marginText(fin.totalSales,fin.totalProfit));}
+  lines.push("");lines.push("■メーカー・仕入先情報");
+  d.sups.forEach(function(s){lines.push("・"+s.company+"（"+(s.kind||"代理店・その他")+"）／担当："+(s.person||"")+"／"+(s.phone||"")+"／"+(s.email||"")+"／条件："+(s.terms||"")+"／注意："+(s.notes||""));});
   if(d.tradeLines.length){lines.push("");lines.push("■輸出入情報");d.tradeLines.forEach(function(l){var t=l.trade;lines.push("・"+l.product+"（"+l.type+"）仕向地："+(t.dest||"—")+" 原産国："+(t.origin||"—")+" "+(t.incoterms||"")+" 書類："+(t.docs||"—")+" 該非判定："+(t.gaihi||"—")+" ETD："+(t.etd||"—")+" ETA："+(t.eta||"—"));});}
   lines.push("");lines.push("■未完了タスク");
   if(d.ts.length)d.ts.forEach(function(t){lines.push("・"+t.title+"／担当："+(t.assignee||"")+"／期限："+(t.due||"—")+"／優先度："+t.priority+"／状態："+t.status);});else lines.push("なし");
@@ -1210,7 +1366,7 @@ function handoverText(caseId){
 function genHandover(){
   var id=document.getElementById("handoverCase").value;
   if(!id||!kase(id)){document.getElementById("handoverOut").innerHTML='<div class="panel"><div class="empty">案件がありません。先に案件を登録してください。</div></div>';return;}
-  document.getElementById("handoverOut").innerHTML=handoverHtml(id);
+  document.getElementById("handoverOut").innerHTML=handoverHtml(id,hoCaseFinOn());
   var k=kase(id);
   document.getElementById("copilotPaste").value=k.copilotNote||"";
   document.getElementById("copilotSavedInfo").textContent=k.copilotNote?"保存済みの文章があります（資料に反映されています）":"";
@@ -1379,7 +1535,7 @@ function xlTimelineText(k){
 function xlLinesText(k){
   var ls=caseLines(k.id);
   if(!ls.length)return "（製品明細なし）";
-  return ls.map(function(l){return l.product+(l.grade?"（"+l.grade+"）":"")+"／"+supName(l.supplierId)+"／"+l.qty+" "+(l.unit||"")+"／納期 "+(l.delivery||"—")+"／"+l.status;}).join("\n");
+  return ls.map(function(l){return l.product+(l.grade?"（"+l.grade+"）":"")+"／メーカー："+lineMakerLabel(l)+"／仕入先："+lineSupplierLabel(l)+"／"+l.qty+" "+(l.unit||"")+"／納期 "+(l.delivery||"—")+"／"+l.status;}).join("\n");
 }
 function xlHeadRow(labels){return labels.map(function(t){return xlC(t,2);});}
 function xlHandoverSheets(norm){
@@ -1410,11 +1566,11 @@ function xlHandoverSheets(norm){
   if(norm.cases.length===0)r2.push([xlC("対象期間の案件はありません。",1)]);
   var s2={name:"案件一覧と経緯",cols:[6,13,36,11,11,11,11,26,42,64,36,36,36,28,10],rows:r2,freeze:1,landscape:true,autoFilter:"A1:"+xlColName(head2.length)+"1"};
   /* ---- Sheet 3: 用途・採用情報 ---- */
-  var head3=["顧客","品名","用途","仕入先","備考","登録日"];
+  var head3=["顧客","品名","用途","メーカー","仕入先","備考","登録日"];
   var r3=[xlHeadRow(head3)];
-  norm.usages.forEach(function(u){r3.push([xlC(custName(u.customerId),1),xlC(u.product,5),xlC(u.use,1),xlC(u.supplierId?supName(u.supplierId):"",1),xlC(u.note||"",1),xlC(u.at||"",1)]);});
+  norm.usages.forEach(function(u){r3.push([xlC(custName(u.customerId),1),xlC(u.product,5),xlC(u.use,1),xlC(usageMakerLabel(u),1),xlC(usageSupplierLabel(u),1),xlC(u.note||"",1),xlC(u.at||"",1)]);});
   if(norm.usages.length===0)r3.push([xlC("登録はありません。",1)]);
-  var s3={name:"用途・採用情報",cols:[28,26,48,26,44,11],rows:r3,freeze:1,landscape:true,autoFilter:"A1:F1"};
+  var s3={name:"用途・採用情報",cols:[28,26,48,26,26,44,11],rows:r3,freeze:1,landscape:true,autoFilter:"A1:G1"};
   /* ---- Sheet 4: 未完了・継続中 ---- */
   var head4=["区分","名称","案件","状態","期限","優先度","次にやること・メモ"];
   var r4=[xlHeadRow(head4)];
@@ -1430,22 +1586,51 @@ function xlHandoverSheets(norm){
   if(norm.copilotNote)r5.push([xlC("申し送り",5),xlC("",1),xlC("申し送り（整形済み）",1),xlC(norm.copilotNote,1)]);
   norm.notes.forEach(function(nn){r5.push([xlC("過去の申し送り",5),xlC(nn.at||"",1),xlC(nn.title,1),xlC(nn.content,1)]);});
   var s5={name:"申し送り・注意点",cols:[16,11,32,96],rows:r5,freeze:1,landscape:false,autoFilter:"A1:D1"};
-  return [s1,s2,s3,s4,s5];
+  var sheets=[s1,s2,s3,s4,s5];
+  /* ---- Optional sheet: 製品別 実績・予算（顧客別・期末用） ---- */
+  if(norm.financials&&norm.financials.rows&&norm.financials.rows.length){
+    var cf=curFy();
+    var headF=["品名","メーカー","前期（"+fyLabel(cf-1)+"）売上","前期 差益","前期 差益率","今期（"+fyLabel(cf)+"）売上","今期 差益","今期 差益率","来期（"+fyLabel(cf+1)+"）予算 売上","来期予算 差益","来期予算 差益率"];
+    var rf=[xlHeadRow(headF)];
+    var tp={s:0,p:0},tc={s:0,p:0},tb={s:0,p:0};
+    norm.financials.rows.forEach(function(r){
+      var b=r.budget||{sales:0,profit:0};
+      tp.s+=r.prev.sales;tp.p+=r.prev.profit;tc.s+=r.cur.sales;tc.p+=r.cur.profit;if(r.budget){tb.s+=b.sales;tb.p+=b.profit;}
+      rf.push([xlC(r.product,5),xlC(r.makerId?supName(r.makerId):"",1),xlN(r.prev.sales),xlN(r.prev.profit),xlC(marginText(r.prev.sales,r.prev.profit),1),xlN(r.cur.sales),xlN(r.cur.profit),xlC(marginText(r.cur.sales,r.cur.profit),1),r.budget?xlN(b.sales):xlC("—",1),r.budget?xlN(b.profit):xlC("—",1),xlC(r.budget?marginText(b.sales,b.profit):"—",1)]);
+    });
+    rf.push([xlC("合計",5),xlC("",1),xlN(tp.s),xlN(tp.p),xlC(marginText(tp.s,tp.p),1),xlN(tc.s),xlN(tc.p),xlC(marginText(tc.s,tc.p),1),xlN(tb.s),xlN(tb.p),xlC(marginText(tb.s,tb.p),1)]);
+    rf.push([xlC("期の区切り：前期＝"+fyRangeText(cf-1)+"／今期＝"+fyRangeText(cf)+"。実績は製品明細と案件の開始日（受注日）から自動集計。来期予算は設定画面で登録した製品別予算。",7)]);
+    sheets.push({name:"製品別 実績・予算",cols:[30,26,16,16,10,16,16,10,17,17,11],rows:rf,freeze:1,landscape:true,autoFilter:"A1:K1"});
+  }
+  /* ---- Optional sheet: 金額サマリ（案件別） ---- */
+  if(norm.caseFin){
+    var headC=["品名","メーカー","仕入先","数量","売単価","仕入単価","売上","差益","差益率"];
+    var rc=[xlHeadRow(headC)];
+    norm.caseFin.rows.forEach(function(r){rc.push([xlC(r.l.product,5),xlC(lineMakerLabel(r.l),1),xlC(lineSupplierLabel(r.l),1),xlC(r.l.qty+" "+(r.l.unit||""),1),xlN(r.l.price),xlN(r.l.cost),xlN(r.sales),xlN(r.profit),xlC(marginText(r.sales,r.profit),1)]);});
+    rc.push([xlC("小計",5),xlC("",1),xlC("",1),xlC("",1),xlC("",1),xlC("",1),xlN(norm.caseFin.totalSales),xlN(norm.caseFin.totalProfit),xlC(marginText(norm.caseFin.totalSales,norm.caseFin.totalProfit),1)]);
+    sheets.push({name:"金額サマリ",cols:[30,26,26,12,13,13,15,15,10],rows:rc,freeze:1,landscape:true,autoFilter:"A1:I1"});
+  }
+  return sheets;
 }
 function exportCaseExcel(){
   var id=document.getElementById("handoverCase").value;
   if(!id||!kase(id)){toast("先に案件を選んでください");return;}
   var d=handoverData(id);var k=d.k;
+  var includeFin=hoCaseFinOn();
+  var fin=includeFin?caseFinSummary(k.id):null;
+  var ovExtra=[["案件名",k.title],["種別",k.kind],["状態",k.status],["担当者",k.assignee||""],["次にやること",k.nextAction||""],["製品明細",d.ls.length+" 行"],["対応履歴",d.hs.length+" 件"],["未完了タスク",d.ts.length+" 件"]];
+  if(fin){ovExtra.push(["売上合計（この案件・円）",fin.totalSales,"money"]);ovExtra.push(["差益合計（この案件・円）",fin.totalProfit,"money"]);ovExtra.push(["差益率（この案件）",marginText(fin.totalSales,fin.totalProfit)]);}
   var norm={
     docLabel:"引き継ぎ資料（案件別）："+k.title,
     kindLabel:"案件別（経緯＋解決記録）",
     periodText:"開始 "+(k.orderDate||"—")+" ／ 期限 "+(k.desiredDate||"—")+((k.resolution&&k.resolution.resolvedDate)?" ／ 解決 "+k.resolution.resolvedDate:""),
     customer:d.c,
-    overviewExtra:[["案件名",k.title],["種別",k.kind],["状態",k.status],["担当者",k.assignee||""],["次にやること",k.nextAction||""],["製品明細",d.ls.length+" 行"],["売上合計（円）",caseSales(k.id),"money"],["粗利合計（円）",caseProfit(k.id),"money"],["対応履歴",d.hs.length+" 件"],["未完了タスク",d.ts.length+" 件"]],
+    overviewExtra:ovExtra,
     cases:[k],usages:d.usages,
     openCases:isCaseClosed(k)?[]:[k],
     openTasks:d.ts.map(function(t){return {k:k,t:t};}),
-    notes:d.notes,customerNote:d.c?(d.c.notes||""):"",caseMemos:[{title:k.title,memo:k.memo||""}],copilotNote:k.copilotNote||""
+    notes:d.notes,customerNote:d.c?(d.c.notes||""):"",caseMemos:[{title:k.title,memo:k.memo||""}],copilotNote:k.copilotNote||"",
+    caseFin:fin
   };
   genHandover();
   xlDownloadSheets("引き継ぎ資料_"+xlSanFile(custName(k.customerId))+"_"+xlSanFile(k.title)+".xlsx",xlHandoverSheets(norm));
@@ -1464,7 +1649,8 @@ function exportCustomerExcel(){
     customer:c,
     overviewExtra:[["対象案件",d.ks.length+" 件"],["未解決・継続中",d.open.length+" 件"],["解決済み",d.ks.filter(isCaseClosed).length+" 件"],["用途・採用情報",d.usages.length+" 件"],["未完了タスク",d.openTasks.length+" 件"]],
     cases:d.ks,usages:d.usages,openCases:d.open,openTasks:d.openTasks,
-    notes:d.notes,customerNote:c.notes||"",caseMemos:d.ks.map(function(k){return {title:k.title,memo:k.memo||""};}),copilotNote:""
+    notes:d.notes,customerNote:c.notes||"",caseMemos:d.ks.map(function(k){return {title:k.title,memo:k.memo||""};}),copilotNote:"",
+    financials:hoCustFinOn()?{rows:productFinancials(id)}:null
   };
   genCustomerHandover();
   xlDownloadSheets("引き継ぎ資料_"+xlSanFile(c.company)+"_"+xlSanFile(periodFile)+".xlsx",xlHandoverSheets(norm));
@@ -1472,11 +1658,11 @@ function exportCustomerExcel(){
 document.getElementById("handoverGen").onclick=function(){showHoTab("case");genHandover();};
 document.getElementById("handoverCopy").onclick=function(){
   var id=document.getElementById("handoverCase").value;if(!kase(id)){toast("先に案件を選んでください");return;}
-  copyText(handoverText(id),"Copilot用テキストをコピーしました");
+  copyText(handoverText(id,hoCaseFinOn()),"Copilot用テキストをコピーしました");
 };
 document.getElementById("handoverDl").onclick=function(){
   var id=document.getElementById("handoverCase").value;if(!kase(id)){toast("先に案件を選んでください");return;}
-  genHandover();docDownload("引き継ぎ資料_"+kase(id).title,handoverHtml(id));
+  genHandover();docDownload("引き継ぎ資料_"+kase(id).title,handoverHtml(id,hoCaseFinOn()));
 };
 document.getElementById("handoverExcel").onclick=function(){showHoTab("case");exportCaseExcel();};
 document.getElementById("copilotSave").onclick=function(){
@@ -1516,39 +1702,45 @@ function customerHandoverData(custId,from,to){
   state.tasks.forEach(function(t){if(t.customerId===custId&&t.status!=="完了"&&!t.caseId)openTasks.push({k:null,t:t});});
   return {c:c,ks:ks,usages:us,open:open,openTasks:openTasks,notes:customerNotesAll(custId),from:from,to:to};
 }
-function customerHandoverHtml(custId,from,to){
+function customerHandoverHtml(custId,from,to,includeFin){
   var d=customerHandoverData(custId,from,to);if(!d)return "";
   var c=d.c;
   var period=(from||to)?((from||"開始")+" 〜 "+(to||"現在")):"全期間";
   var h='<div class="doc" id="handoverDoc"><h1>引き継ぎ資料（顧客別）：'+esc(c.company)+'</h1><div class="meta">作成日：'+todayStr()+' ／ 対象期間：'+esc(period)+' ／ 対象案件：'+d.ks.length+'件</div>';
   h+='<h2>1. 顧客概要・担当者</h2><table><tr><th style="width:130px">会社名</th><td>'+esc(c.company)+'</td></tr><tr><th>部署／担当者</th><td>'+esc(c.dept||"")+'　'+esc(c.person||"")+'</td></tr><tr><th>電話／メール</th><td>'+esc(c.phone||"")+'　'+esc(c.email||"")+'</td></tr><tr><th>住所</th><td>'+esc(c.address||"")+'</td></tr><tr><th>取引条件</th><td>'+esc(c.terms||"")+'</td></tr><tr><th>ステータス</th><td>'+esc(c.status)+'</td></tr></table>';
   h+='<h2>2. 用途・採用情報</h2>'+usageTableHtml(d.usages,"この顧客の用途・採用情報はまだ登録がありません。");
-  h+='<h2>3. 案件一覧と、各案件の経緯・解決までの流れ</h2>';
+  var caseSec=3;
+  if(includeFin){
+    var finRows=productFinancials(custId);
+    h+='<h2>3. 製品別 実績・予算（前期・今期の実績と来期予算）</h2>'+(finRows.length?finTableHtml(finRows):'<p>対象の実績・予算データはありません（製品明細の登録と、設定画面での来期予算の登録があると表示されます）。</p>');
+    caseSec=4;
+  }
+  h+='<h2>'+caseSec+'. 案件一覧と、各案件の経緯・解決までの流れ</h2>';
   if(!d.ks.length)h+='<p>対象期間の案件はありません。</p>';
   d.ks.forEach(function(k,idx){
     var hs=state.histories.filter(function(x){return x.caseId===k.id;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;});
     var ls=caseLines(k.id);
-    h+='<h3>3-'+(idx+1)+'. ['+esc(k.kind)+'] '+esc(k.title)+'（状態：'+esc(k.status)+'）</h3>';
+    h+='<h3>'+caseSec+'-'+(idx+1)+'. ['+esc(k.kind)+'] '+esc(k.title)+'（状態：'+esc(k.status)+'）</h3>';
     h+='<table><tr><th style="width:130px">期間</th><td>開始 '+esc(k.orderDate||"—")+' ／ 期限 '+esc(k.desiredDate||"—")+(k.resolution&&k.resolution.resolvedDate?' ／ 解決 '+esc(k.resolution.resolvedDate):"")+'</td></tr><tr><th>主な品名</th><td>'+esc(caseProducts(k.id).join("、")||"—")+'</td></tr><tr><th>次にやること</th><td>'+esc(k.nextAction||"—")+'</td></tr>'+(k.memo?'<tr><th>備考</th><td>'+esc(k.memo)+'</td></tr>':"")+'</table>';
     h+='<p style="margin:8px 0 4px"><strong>経緯（時系列）</strong></p>';
     h+=hs.length?('<table><thead><tr><th>日時</th><th>種別</th><th>内容</th><th>次回アクション</th></tr></thead><tbody>'+hs.map(function(x){return '<tr><td>'+esc((x.dt||"").replace("T"," "))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.content)+'</td><td>'+esc(x.next||"")+'</td></tr>';}).join("")+"</tbody></table>"):'<p>対応履歴はありません。</p>';
     h+='<p style="margin:8px 0 4px"><strong>解決記録</strong></p>'+resolutionTableHtml(k);
-    if(ls.length)h+='<p class="meta" style="margin-top:6px">製品明細：'+ls.map(function(l){return esc(l.product)+"（"+esc(supName(l.supplierId))+"／"+esc(l.qty)+" "+esc(l.unit||"")+"）";}).join("、")+'</p>';
+    if(ls.length)h+='<p class="meta" style="margin-top:6px">製品明細：'+ls.map(function(l){return esc(l.product)+"（メーカー："+esc(lineMakerLabel(l))+"／仕入先："+esc(lineSupplierLabel(l))+"／"+esc(l.qty)+" "+esc(l.unit||"")+"）";}).join("、")+'</p>';
   });
-  h+='<h2>4. 未解決・継続中の案件と次のアクション</h2>';
+  h+='<h2>'+(caseSec+1)+'. 未解決・継続中の案件と次のアクション</h2>';
   if(d.open.length){
     h+='<table><thead><tr><th>案件</th><th>種別</th><th>状態</th><th>期限</th><th>次にやること</th></tr></thead><tbody>'+d.open.map(function(k){return '<tr><td>'+esc(k.title)+'</td><td>'+esc(k.kind)+'</td><td>'+esc(k.status)+'</td><td>'+esc(k.desiredDate||"—")+'</td><td>'+esc(k.nextAction||"—")+'</td></tr>';}).join("")+"</tbody></table>";
   } else h+='<p>未解決の案件はありません。</p>';
   if(d.openTasks.length){
     h+='<p style="margin:10px 0 4px"><strong>未完了タスク</strong></p><table><thead><tr><th>タスク</th><th>案件</th><th>期限</th><th>優先度</th><th>状態</th></tr></thead><tbody>'+d.openTasks.map(function(x){return '<tr><td>'+esc(x.t.title)+'</td><td>'+esc(x.k?x.k.title:"（案件なし）")+'</td><td>'+esc(x.t.due||"—")+'</td><td>'+esc(x.t.priority)+'</td><td>'+esc(x.t.status)+'</td></tr>';}).join("")+"</tbody></table>";
   }
-  h+='<h2>5. 申し送り・注意点</h2>';
+  h+='<h2>'+(caseSec+2)+'. 申し送り・注意点</h2>';
   h+='<p>顧客の注意点：'+esc(c.notes||"（特になし）")+'</p>';
   if(d.notes.length)h+=d.notes.map(function(nn){return '<p><strong>'+esc(nn.title)+'</strong>（'+esc(nn.at||"")+'）<br><span style="white-space:pre-wrap">'+esc(nn.content)+'</span></p>';}).join("");
   h+='</div>';
   return h;
 }
-function customerHandoverText(custId,from,to){
+function customerHandoverText(custId,from,to,includeFin){
   var d=customerHandoverData(custId,from,to);if(!d)return "";
   var c=d.c;var lines=[];
   lines.push("以下の顧客データを、期末の引き継ぎ資料として読みやすく整形してください。条件：①項目名・会社名・数値・日付は一切変更しない ②章立ては変えない ③不足情報は推測で補わず「（未入力）」と書く ④各案件は「どのような事案があって、どのような時間軸で、どのように解決したか」が分かるように書く");
@@ -1559,9 +1751,14 @@ function customerHandoverText(custId,from,to){
   lines.push(c.company+"／"+(c.dept||"")+" "+(c.person||"")+"／"+(c.phone||"")+"／"+(c.email||""));
   lines.push("取引条件："+(c.terms||""));lines.push("注意点："+(c.notes||""));
   lines.push("");lines.push("■用途・採用情報");
-  if(d.usages.length)d.usages.forEach(function(u){lines.push("・"+u.product+" → "+u.use+"（仕入先："+(u.supplierId?supName(u.supplierId):"—")+"）"+(u.note?" "+u.note:""));});else lines.push("なし");
-  lines.push("");lines.push("■案件一覧と経緯・解決までの流れ");
-  d.ks.forEach(function(k){
+  if(d.usages.length)d.usages.forEach(function(u){lines.push("・"+u.product+" → "+u.use+"（メーカー："+usageMakerLabel(u)+"／仕入先："+usageSupplierLabel(u)+"）"+(u.note?" "+u.note:""));});else lines.push("なし");
+  if(includeFin){
+    lines.push("");lines.push("■製品別 実績・予算（前期・今期・来期予算）");
+    var fr=productFinancials(custId);
+    if(fr.length)fr.forEach(function(r){var b=r.budget;lines.push("・"+r.product+"（メーカー："+(r.makerId?supName(r.makerId):"—")+"）前期：売上 "+yen(r.prev.sales)+"／差益 "+yen(r.prev.profit)+"／差益率 "+marginText(r.prev.sales,r.prev.profit)+"｜今期：売上 "+yen(r.cur.sales)+"／差益 "+yen(r.cur.profit)+"／差益率 "+marginText(r.cur.sales,r.cur.profit)+"｜来期予算："+(b?("売上 "+yen(b.sales)+"／差益 "+yen(b.profit)+"／差益率 "+marginText(b.sales,b.profit)):"未登録"));});
+    else lines.push("なし");
+  }
+  lines.push("");lines.push("■案件一覧と経緯・解決までの流れ");  d.ks.forEach(function(k){
     lines.push("");lines.push("◆["+k.kind+"] "+k.title+"（状態："+k.status+"／開始 "+(k.orderDate||"—")+"／期限 "+(k.desiredDate||"—")+"）");
     var hs=state.histories.filter(function(x){return x.caseId===k.id;}).sort(function(a,b){return (a.dt||"")<(b.dt||"")?-1:1;});
     hs.forEach(function(x){lines.push("・"+(x.dt||"").replace("T"," ")+"［"+x.type+"］"+x.content+(x.next?"（次回："+x.next+"）":""));});
@@ -1580,22 +1777,22 @@ function genCustomerHandover(){
   var id=document.getElementById("handoverCustomer").value;
   if(!id||!cust(id)){document.getElementById("handoverCustOut").innerHTML='<div class="panel"><div class="empty">顧客がありません。先に顧客を登録してください。</div></div>';return;}
   var from=document.getElementById("hoCustFrom").value,to=document.getElementById("hoCustTo").value;
-  document.getElementById("handoverCustOut").innerHTML=customerHandoverHtml(id,from,to);
+  document.getElementById("handoverCustOut").innerHTML=customerHandoverHtml(id,from,to,hoCustFinOn());
 }
 document.getElementById("handoverCustGen").onclick=function(){showHoTab("customer");genCustomerHandover();};
 document.getElementById("handoverCustCopy").onclick=function(){
   var id=document.getElementById("handoverCustomer").value;if(!cust(id)){toast("先に顧客を選んでください");return;}
-  copyText(customerHandoverText(id,document.getElementById("hoCustFrom").value,document.getElementById("hoCustTo").value),"Copilot用テキストをコピーしました");
+  copyText(customerHandoverText(id,document.getElementById("hoCustFrom").value,document.getElementById("hoCustTo").value,hoCustFinOn()),"Copilot用テキストをコピーしました");
 };
 document.getElementById("handoverCustDl").onclick=function(){
   var id=document.getElementById("handoverCustomer").value;if(!cust(id)){toast("先に顧客を選んでください");return;}
   genCustomerHandover();
-  docDownload("引き継ぎ資料_"+cust(id).company,customerHandoverHtml(id,document.getElementById("hoCustFrom").value,document.getElementById("hoCustTo").value));
+  docDownload("引き継ぎ資料_"+cust(id).company,customerHandoverHtml(id,document.getElementById("hoCustFrom").value,document.getElementById("hoCustTo").value,hoCustFinOn()));
 };
 document.getElementById("handoverCustExcel").onclick=function(){showHoTab("customer");exportCustomerExcel();};
 /* ============ backup / csv / settings ============ */
 function exportJson(){
-  download("backup-"+todayStr().replace(/-/g,"")+".json",JSON.stringify({app:"chemtrade-crm",version:2,exportedAt:new Date().toISOString(),data:state},null,2),"application/json;charset=utf-8");
+  download("backup-"+todayStr().replace(/-/g,"")+".json",JSON.stringify({app:"chemtrade-crm",version:3,exportedAt:new Date().toISOString(),data:state},null,2),"application/json;charset=utf-8");
   toast("バックアップを書き出しました");
 }
 document.getElementById("exportJson").onclick=exportJson;
@@ -1606,7 +1803,7 @@ document.getElementById("importFile").addEventListener("change",function(e){
   r.onload=function(){
     try{var parsed=JSON.parse(r.result);var d=parsed.data||parsed;
       if(!d||!Array.isArray(d.customers)||!Array.isArray(d.cases))throw new Error("bad");
-      state={customers:d.customers||[],suppliers:d.suppliers||[],cases:d.cases||[],lines:d.lines||[],tasks:d.tasks||[],histories:d.histories||[],imports:d.imports||[],notes:d.notes||[],usages:d.usages||[],inbox:d.inbox||[]};
+      state={customers:d.customers||[],suppliers:d.suppliers||[],cases:d.cases||[],lines:d.lines||[],tasks:d.tasks||[],histories:d.histories||[],imports:d.imports||[],notes:d.notes||[],usages:d.usages||[],inbox:d.inbox||[],settings:d.settings||{fyStartMonth:4},budgets:d.budgets||[]};
       migrate();
       selCustomer=selSupplier=selCase=null;save();renderAll();toast("復元しました");
     }catch(err){toast("読み込めませんでした：JSONバックアップファイルを選んでください");}
@@ -1620,17 +1817,17 @@ document.querySelectorAll("[data-csv]").forEach(function(btn){
   btn.onclick=function(){
     var kind=btn.getAttribute("data-csv");var csv="";
     if(kind==="customers"){csv=toCsv(["会社名","部署","担当者","電話","メール","住所","取引条件","注意点","ステータス"],state.customers.map(function(c){return [c.company,c.dept,c.person,c.phone,c.email,c.address,c.terms,c.notes,c.status];}));}
-    if(kind==="cases"){csv=toCsv(["案件名","種別","顧客","状態","開始日","期限","担当者","次にやること","備考","原因","取った対応","結果","解決日","売上合計","粗利合計"],state.cases.map(function(k){var r=k.resolution||emptyResolution();return [k.title,k.kind,custName(k.customerId),k.status,k.orderDate,k.desiredDate,k.assignee,k.nextAction,k.memo,r.cause,r.action,r.result,r.resolvedDate,caseSales(k.id),caseProfit(k.id)];}));}
-    if(kind==="lines"){csv=toCsv(["案件名","顧客","品名","グレード","荷姿","仕入先","数量","単位","仕入単価","売単価","売上","粗利","納期","状態","区分","仕向地","原産国","Incoterms","貿易書類","該非判定","ETD","ETA"],state.lines.map(function(l){var k=kase(l.caseId);var t=l.trade||{};return [k?k.title:"",k?custName(k.customerId):"",l.product,l.grade,l.pkg,supName(l.supplierId),l.qty,l.unit,l.cost,l.price,lineSales(l),lineProfit(l),l.delivery,l.status,l.type,t.dest||"",t.origin||"",t.incoterms||"",t.docs||"",t.gaihi||"",t.etd||"",t.eta||""];}));}
+    if(kind==="cases"){csv=toCsv(["案件名","種別","顧客","状態","開始日","期限","担当者","次にやること","備考","原因","取った対応","結果","解決日"],state.cases.map(function(k){var r=k.resolution||emptyResolution();return [k.title,k.kind,custName(k.customerId),k.status,k.orderDate,k.desiredDate,k.assignee,k.nextAction,k.memo,r.cause,r.action,r.result,r.resolvedDate];}));}
+    if(kind==="lines"){csv=toCsv(["案件名","顧客","品名","グレード","荷姿","メーカー","仕入先","数量","単位","仕入単価","売単価","納期","状態","区分","仕向地","原産国","Incoterms","貿易書類","該非判定","ETD","ETA"],state.lines.map(function(l){var k=kase(l.caseId);var t=l.trade||{};return [k?k.title:"",k?custName(k.customerId):"",l.product,l.grade,l.pkg,lineMakerLabel(l),lineSupplierLabel(l),l.qty,l.unit,l.cost,l.price,l.delivery,l.status,l.type,t.dest||"",t.origin||"",t.incoterms||"",t.docs||"",t.gaihi||"",t.etd||"",t.eta||""];}));}
     if(kind==="tasks"){csv=toCsv(["タスク名","案件","顧客","担当者","期限","優先度","状態","メモ"],state.tasks.map(function(t){var k=kase(t.caseId);return [t.title,caseTitle(t.caseId),custName(t.customerId||(k?k.customerId:"")),t.assignee,t.due,t.priority,t.status,t.memo];}));}
-    if(kind==="usages"){csv=toCsv(["顧客","品名","用途","仕入先","備考","登録日"],state.usages.map(function(u){return [custName(u.customerId),u.product,u.use,u.supplierId?supName(u.supplierId):"",u.note,u.at||""];}));}
+    if(kind==="usages"){csv=toCsv(["顧客","品名","用途","メーカー","仕入先","備考","登録日"],state.usages.map(function(u){return [custName(u.customerId),u.product,u.use,usageMakerLabel(u),usageSupplierLabel(u),u.note,u.at||""];}));}
     download(kind+"-"+todayStr().replace(/-/g,"")+".csv",csv,"text/csv;charset=utf-8");
     toast("CSVを書き出しました");
   };
 });
 document.getElementById("clearAll").onclick=function(){
-  confirmDlg("全データを削除しますか","顧客・仕入先・案件・製品明細・タスク・対応履歴・用途情報・丸投げ原文の<strong>すべて</strong>を削除して空の状態にします。先にJSONバックアップを書き出してから実行してください。",function(){
-    state={customers:[],suppliers:[],cases:[],lines:[],tasks:[],histories:[],imports:[],notes:[],usages:[],inbox:[]};selCustomer=selSupplier=selCase=null;save();renderAll();toast("全データを削除しました");
+  confirmDlg("全データを削除しますか","顧客・取引先・案件・製品明細・タスク・対応履歴・用途情報・来期予算・丸投げ原文の<strong>すべて</strong>を削除して空の状態にします。先にJSONバックアップを書き出してから実行してください。",function(){
+    state={customers:[],suppliers:[],cases:[],lines:[],tasks:[],histories:[],imports:[],notes:[],usages:[],inbox:[],settings:{fyStartMonth:4},budgets:[]};selCustomer=selSupplier=selCase=null;save();renderAll();toast("全データを削除しました");
   });
 };
 document.getElementById("restoreSample").onclick=function(){
@@ -1658,11 +1855,11 @@ function readFileSmart(file,cb){
     catch(e){try{cb(new TextDecoder("shift_jis").decode(buf));}catch(e2){cb(new TextDecoder("utf-8").decode(buf));}}};
   r.readAsArrayBuffer(file);
 }
-var APP_FIELDS=[["orderDate","受注日"],["customer","顧客名"],["caseTitle","案件名（任意）"],["product","品名"],["grade","グレード"],["pkg","荷姿"],["supplier","仕入先名"],["qty","数量"],["unit","単位"],["cost","仕入単価"],["price","売単価"],["amount","金額（売上）"],["delivery","納期"],["status","状態"]];
+var APP_FIELDS=[["orderDate","受注日"],["customer","顧客名"],["caseTitle","案件名（任意）"],["product","品名"],["grade","グレード"],["pkg","荷姿"],["maker","メーカー名"],["supplier","仕入先名"],["qty","数量"],["unit","単位"],["cost","仕入単価"],["price","売単価"],["amount","金額（売上）"],["delivery","納期"],["status","状態"]];
 var impData=null;
 function guessCol(header){
   var h=String(header||"");
-  var rules=[["orderDate",/受注日|注文日|売上日|日付/],["customer",/顧客|得意先|販売先|取引先/],["caseTitle",/案件|件名/],["product",/品名|商品名|製品名|品目/],["grade",/グレード|規格/],["pkg",/荷姿|包装/],["supplier",/仕入先|メーカー|購入先/],["qty",/数量/],["unit",/単位/],["cost",/仕入単価|原価|仕入価格/],["price",/売単価|販売単価|単価/],["amount",/金額|売上金額|請求金額/],["delivery",/納期|納品日/],["status",/状態|ステータス|進捗/]];
+  var rules=[["orderDate",/受注日|注文日|売上日|日付/],["customer",/顧客|得意先|販売先|取引先/],["caseTitle",/案件|件名/],["product",/品名|商品名|製品名|品目/],["grade",/グレード|規格/],["pkg",/荷姿|包装/],["maker",/メーカー|製造元|製造者|製造会社/],["supplier",/仕入先|購入先|仕入元|買付先/],["qty",/数量/],["unit",/単位/],["cost",/仕入単価|原価|仕入価格/],["price",/売単価|販売単価|単価/],["amount",/金額|売上金額|請求金額/],["delivery",/納期|納品日/],["status",/状態|ステータス|進捗/]];
   for(var i=0;i<rules.length;i++){if(rules[i][1].test(h))return rules[i][0];}
   return "";
 }
@@ -1691,7 +1888,7 @@ function mappedRows(){
     function num(f){var v=String(g(f)).replace(/[^0-9.\-]/g,"");var n=parseFloat(v);return isNaN(n)?0:n;}
     var qty=num("qty"),price=num("price"),amount=num("amount"),cost=num("cost");
     if(!price&&amount&&qty)price=Math.round(amount/qty);
-    return {orderDate:g("orderDate").replace(/\//g,"-"),customer:g("customer"),caseTitle:g("caseTitle"),product:g("product"),grade:g("grade"),pkg:g("pkg"),supplier:g("supplier"),qty:qty,unit:g("unit")||"缶",cost:cost,price:price,delivery:g("delivery").replace(/\//g,"-"),status:g("status")};
+    return {orderDate:g("orderDate").replace(/\//g,"-"),customer:g("customer"),caseTitle:g("caseTitle"),product:g("product"),grade:g("grade"),pkg:g("pkg"),maker:g("maker"),supplier:g("supplier"),qty:qty,unit:g("unit")||"缶",cost:cost,price:price,delivery:g("delivery").replace(/\//g,"-"),status:g("status")};
   }).filter(function(x){return x.product||x.customer;});
 }
 function lineDupKey(customerNorm,product,qty,price,delivery){return customerNorm+"|"+String(product||"").replace(/\s/g,"")+"|"+(Number(qty)||0)+"|"+(Number(price)||0)+"|"+(delivery||"");}
@@ -1709,7 +1906,8 @@ function distinctNames(rows,key){var seen={},out=[];rows.forEach(function(r){var
 function renderImportWizard(){
   var box=document.getElementById("importWizard");if(!impData){box.innerHTML="";return;}
   var rows=mappedRows();
-  var custNames=distinctNames(rows,"customer"),supNames=distinctNames(rows,"supplier");
+  var custNames=distinctNames(rows,"customer"),makerNames=distinctNames(rows,"maker"),supNames=distinctNames(rows,"supplier");
+  var makerList=state.suppliers.filter(function(s){return s.kind==="メーカー";});
   var dupRowCount=countDupRows(rows);
   var warnHtml="";
   if(impData.dupBatch){
@@ -1732,9 +1930,10 @@ function renderImportWizard(){
   }
   var masterHtml='<h3 style="font-size:14px;margin:18px 0 6px">ステップ2：マスタの紐付け確認（表記ゆれはここで選べます）</h3>'
     +masterChoices(custNames,state.customers,"customer","顧客")
+    +masterChoices(makerNames,makerList,"maker","メーカー")
     +masterChoices(supNames,state.suppliers,"supplier","仕入先");
-  var prevHtml='<h3 style="font-size:14px;margin:18px 0 6px">ステップ3：プレビュー（先頭10行）</h3><div class="tbl-scroll"><table><thead><tr><th>受注日</th><th>顧客</th><th>品名</th><th>仕入先</th><th class="num">数量</th><th class="num">売単価</th><th>納期</th></tr></thead><tbody>'
-    +rows.slice(0,10).map(function(r){return '<tr><td>'+esc(r.orderDate)+'</td><td>'+esc(r.customer)+'</td><td class="bold">'+esc(r.product)+'</td><td>'+esc(r.supplier)+'</td><td class="num">'+esc(r.qty)+'</td><td class="num">'+yen(r.price)+'</td><td>'+esc(r.delivery)+'</td></tr>';}).join("")+'</tbody></table></div>'
+  var prevHtml='<h3 style="font-size:14px;margin:18px 0 6px">ステップ3：プレビュー（先頭10行）</h3><div class="tbl-scroll"><table><thead><tr><th>受注日</th><th>顧客</th><th>品名</th><th>メーカー</th><th>仕入先</th><th class="num">数量</th><th class="num">売単価</th><th>納期</th></tr></thead><tbody>'
+    +rows.slice(0,10).map(function(r){return '<tr><td>'+esc(r.orderDate)+'</td><td>'+esc(r.customer)+'</td><td class="bold">'+esc(r.product)+'</td><td>'+esc(r.maker)+'</td><td>'+esc(r.supplier)+'</td><td class="num">'+esc(r.qty)+'</td><td class="num">'+yen(r.price)+'</td><td>'+esc(r.delivery)+'</td></tr>';}).join("")+'</tbody></table></div>'
     +'<p style="margin-top:12px"><button class="btn primary" id="importRun">この内容で取り込む（'+rows.length+'行）</button> <button class="btn" id="importCancel">やめる</button></p>'
     +'<p class="small muted">案件は「案件名の列があればその単位、なければ 顧客名＋受注日 の単位」で自動作成されます。取り込みは履歴に残り、丸ごと取り消せます。</p>';
   box.innerHTML=warnHtml+dupRowHtml+mapHtml+masterHtml+prevHtml;
@@ -1747,26 +1946,38 @@ function renderImportWizard(){
 function runImport(){
   if(impData.dupBatch&&!impData.dupAck){toast("二重取り込みの警告を確認してください（チェックを入れてから取り込めます）");window.scrollTo(0,0);return;}
   var rows=mappedRows();
-  /* 役割（顧客／仕入先）ごとに分けて選択を保持する：同名でも取り違えない */
-  var choice={customer:{},supplier:{}};
+  /* 役割（顧客／メーカー／仕入先）ごとに分けて選択を保持する：同名でも取り違えない */
+  var choice={customer:{},maker:{},supplier:{}};
   document.querySelectorAll("[data-master-role]").forEach(function(sel){choice[sel.getAttribute("data-master-role")][sel.getAttribute("data-master-name")]=sel.value;});
   var created={customers:[],suppliers:[],cases:[],lines:[]};
-  function resolveMaster(name,list,key,role){
+  function resolveCustomer(name){
+    if(!name)return "";
+    var ch=choice.customer[name];
+    if(ch&&ch!=="new")return ch;
+    var norm=normName(name);var ex=state.customers.find(function(x){return normName(x.company)===norm;});
+    if(ex)return ex.id;
+    var rec={id:uid(),company:name,dept:"",person:"",phone:"",email:"",address:"",terms:"",notes:"取り込みで自動作成",status:"取引中"};
+    state.customers.push(rec);created.customers.push(rec.id);return rec.id;
+  }
+  function resolvePartner(name,role,createKind,findList){
     if(!name)return "";
     var ch=choice[role][name];
     if(ch&&ch!=="new")return ch;
-    var norm=normName(name);var ex=list.find(function(x){return normName(x.company)===norm;});
+    var norm=normName(name);var ex=findList.find(function(x){return normName(x.company)===norm;});
     if(ex)return ex.id;
-    var rec={id:uid(),company:name,dept:"",person:"",phone:"",email:"",address:"",terms:"",notes:"取り込みで自動作成",status:"取引中"};
-    if(key==="suppliers"){rec.categories="";}
-    list.push(rec);created[key].push(rec.id);return rec.id;
+    var rec={id:uid(),company:name,kind:createKind,person:"",phone:"",email:"",address:"",categories:"",terms:"",notes:"取り込みで自動作成",status:"取引中"};
+    state.suppliers.push(rec);created.suppliers.push(rec.id);
+    if(findList.indexOf(rec)<0)findList.push(rec); /* 同じ取り込みの中で同じ名前が再び出ても二重作成しない */
+    return rec.id;
   }
+  var makerFindList=state.suppliers.filter(function(s){return s.kind==="メーカー";});
   var dupKeys=existingLineKeys();
   var skipped=0;
   var caseByKey={};
   rows.forEach(function(r){
-    var cid=resolveMaster(r.customer,state.customers,"customers","customer");
-    var sid=resolveMaster(r.supplier,state.suppliers,"suppliers","supplier");
+    var cid=resolveCustomer(r.customer);
+    var mid=resolvePartner(r.maker,"maker","メーカー",makerFindList);
+    var sid=resolvePartner(r.supplier,"supplier","代理店・その他",state.suppliers);
     if(impData.skipDupRows){
       var dk=lineDupKey(normName(r.customer),r.product,r.qty,r.price,r.delivery);
       if(dupKeys[dk]){skipped++;return;}
@@ -1781,7 +1992,7 @@ function runImport(){
       caseByKey[key]=caseId;
     }
     var st=["見積中","発注済","納品待ち","納品済","保留"].indexOf(r.status)>=0?r.status:"発注済";
-    var ln={id:uid(),caseId:caseId,product:r.product||"（品名なし）",grade:r.grade,pkg:r.pkg,supplierId:sid,qty:r.qty,unit:r.unit,cost:r.cost,price:r.price,delivery:r.delivery,status:st,type:"国内",trade:null};
+    var ln={id:uid(),caseId:caseId,product:r.product||"（品名なし）",grade:r.grade,pkg:r.pkg,makerId:mid,supplierId:sid,qty:r.qty,unit:r.unit,cost:r.cost,price:r.price,delivery:r.delivery,status:st,type:"国内",trade:null};
     state.lines.push(ln);created.lines.push(ln.id);
     dupKeys[lineDupKey(normName(r.customer),r.product,r.qty,r.price,r.delivery)]=true;
   });
@@ -1806,7 +2017,7 @@ function renderImportBits(){
 document.addEventListener("click",function(e){
   var u=e.target.closest("[data-undo-import]");
   if(u){var b=state.imports.find(function(x){return x.id===u.getAttribute("data-undo-import");});if(!b)return;
-    confirmDlg("取り込みを取り消しますか","<strong>"+esc(b.source)+"</strong>（"+esc(b.at)+"／"+b.count+"行）で新規作成された案件 "+b.created.cases.length+" 件・明細 "+b.created.lines.length+" 行・顧客 "+b.created.customers.length+" 件・仕入先 "+b.created.suppliers.length+" 件を削除します。既存マスタに紐付けた分は残ります。",function(){
+    confirmDlg("取り込みを取り消しますか","<strong>"+esc(b.source)+"</strong>（"+esc(b.at)+"／"+b.count+"行）で新規作成された案件 "+b.created.cases.length+" 件・明細 "+b.created.lines.length+" 行・顧客 "+b.created.customers.length+" 件・取引先 "+b.created.suppliers.length+" 件を削除します。既存マスタに紐付けた分は残ります。",function(){
       state.lines=state.lines.filter(function(l){return b.created.lines.indexOf(l.id)<0;});
       state.cases=state.cases.filter(function(k){return b.created.cases.indexOf(k.id)<0;});
       state.customers=state.customers.filter(function(c){return b.created.customers.indexOf(c.id)<0;});
@@ -1939,7 +2150,7 @@ function renderInboxCandidates(){
     detBox.innerHTML='<div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;background:var(--panel2)">'
       +'<div class="small"><span class="bold">検出された登場先</span></div>'
       +'<div class="small" style="margin-top:4px">顧客：'+(d.customers.length?d.customers.map(function(c){return esc(c.company);}).join("、"):'<span class="muted">なし</span>')+'</div>'
-      +'<div class="small">仕入先：'+(d.suppliers.length?d.suppliers.map(function(s){return esc(s.company);}).join("、"):'<span class="muted">なし</span>')+' <span class="muted">（顧客とは別に照合しています）</span></div>'
+      +'<div class="small">取引先：'+(d.suppliers.length?d.suppliers.map(function(s){return esc(s.company)+'（'+esc(s.kind||"代理店・その他")+'）';}).join("、"):'<span class="muted">なし</span>')+' <span class="muted">（顧客とは別に照合しています）</span></div>'
       +'<div class="small">品名：'+(d.products.length?d.products.map(esc).join("、"):'<span class="muted">なし</span>')+'</div>'
       +'<div class="small">日付：'+(d.dates.length?d.dates.join("、"):'<span class="muted">なし</span>')+'</div></div>';
   } else detBox.innerHTML="";
@@ -2015,8 +2226,8 @@ document.getElementById("inboxRegister").onclick=function(){
     if(caseId&&!firstCase)firstCase=caseId;
     if(cd.type==="usage"){
       if(!cid||!cd.product||!cd.use)return;
-      var supId="";state.lines.forEach(function(l){if(l.product===cd.product&&l.supplierId)supId=l.supplierId;});
-      state.usages.push({id:uid(),customerId:cid,product:cd.product,use:cd.use,supplierId:supId,note:"丸投げボックスから登録",at:todayStr()});
+      var supId="",mkId="";state.lines.forEach(function(l){if(l.product===cd.product){if(l.supplierId)supId=l.supplierId;if(l.makerId)mkId=l.makerId;}});
+      state.usages.push({id:uid(),customerId:cid,product:cd.product,use:cd.use,makerId:mkId,supplierId:supId,note:"丸投げボックスから登録",at:todayStr()});
       counts.usage++;
     } else if(cd.type==="task"){
       state.tasks.push({id:uid(),title:cd.title||cd.text||"（無題タスク）",caseId:caseId,customerId:cid,assignee:"自分",due:cd.due||"",priority:"中",status:"未着手",memo:"丸投げボックスから登録"});
@@ -2078,9 +2289,9 @@ document.getElementById("inboxCopilotImport").onclick=function(){
 function suggestFromText(text){
   if(!text||text.length<2)return [];
   var out=[];
-  /* 顧客と仕入先は別マスタとして照合し、ラベルを分けて出す（取り違え防止） */
+  /* 顧客と取引先は別マスタとして照合し、ラベルを分けて出す（取り違え防止） */
   state.customers.forEach(function(c){if(nameVariants(c.company).some(function(v){return text.indexOf(v)>=0;}))out.push("顧客："+c.company);});
-  state.suppliers.forEach(function(s){if(nameVariants(s.company).some(function(v){return text.indexOf(v)>=0;}))out.push("仕入先："+s.company);});
+  state.suppliers.forEach(function(s){if(nameVariants(s.company).some(function(v){return text.indexOf(v)>=0;}))out.push((s.kind==="メーカー"?"メーカー：":"仕入先：")+s.company);});
   state.lines.forEach(function(l){if(text.indexOf(l.product)>=0&&out.indexOf("品名："+l.product)<0)out.push("品名："+l.product);});
   return out.slice(0,6);
 }
